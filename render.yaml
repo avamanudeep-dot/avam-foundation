@@ -1,20 +1,6 @@
-# Render reads this to set up the website. DATABASE_URL is typed into Render, never stored here.
+# Render runs only the admin website (photos and videos). The main website is hosted separately.
+# DATABASE_URL is typed into Render, never stored here.
 services:
-  - type: web
-    name: avam-foundation
-    runtime: node
-    plan: free
-    region: singapore
-    buildCommand: npm ci --include=dev && npm run build
-    startCommand: npm start
-    healthCheckPath: /about
-    envVars:
-      - key: NODE_VERSION
-        value: 24
-      - key: DATABASE_URL
-        sync: false
-
-  # separate website for adding and editing photos and videos
   - type: web
     name: avam-admin
     runtime: node
