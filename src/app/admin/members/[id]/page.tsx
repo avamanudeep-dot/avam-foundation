@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cancelPurchase, setStatus } from "@/app/actions";
 import { MemberSummary, card, formatDate } from "@/components/MemberDetails";
+import MembershipCard from "@/components/MembershipCard";
 import PurchaseForm from "@/components/PurchaseForm";
 import { requireAdmin } from "@/lib/server/auth";
 import { getMemberByMembershipId, getPurchases } from "@/lib/server/members";
@@ -19,6 +20,9 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
     <section className="mx-auto w-full max-w-5xl space-y-4 px-4 py-10">
       <Link href="/admin" className="text-sm font-semibold text-brand-green underline">← Back to search</Link>
       <MemberSummary member={member} purchases={purchases} />
+      <div className="max-w-3xl">
+        <MembershipCard member={member} />
+      </div>
       <form action={setStatus}>
         <input type="hidden" name="memberId" value={member.id} />
         <input type="hidden" name="status" value={member.status === "Active" ? "Inactive" : "Active"} />

@@ -1,7 +1,7 @@
 import { db } from "./db";
 
 export type Member = {
-  id: number; membership_id: string; name: string; mobile: string; email: string;
+  id: number; membership_id: string; name: string; surname: string; mobile: string; email: string;
   blood_group: string; marital_status: string; gothram: string; mandal: string;
   district: string; village: string; house_no: string; landmark: string;
   has_photo: boolean; status: "Active" | "Inactive"; joined_at: string;
@@ -12,7 +12,7 @@ export type NewMember = Omit<Member, "id" | "membership_id" | "has_photo" | "sta
 };
 
 // password_hash and the photo bytes are never part of a member object
-const COLUMNS = "id, membership_id, name, mobile, email, blood_group, marital_status, gothram, mandal, district, village, house_no, landmark, photo IS NOT NULL AS has_photo, status, joined_at";
+const COLUMNS = "id, membership_id, name, surname, mobile, email, blood_group, marital_status, gothram, mandal, district, village, house_no, landmark, photo IS NOT NULL AS has_photo, status, joined_at";
 
 export async function insertMember(m: NewMember): Promise<number> {
   const sql = await db();
@@ -45,7 +45,7 @@ export async function searchMembers(query: string): Promise<Member[]> {
   const sql = await db();
   const like = `%${text.replace(/[\\%_]/g, "\\$&")}%`;
   return sql<Member[]>`SELECT ${sql.unsafe(COLUMNS)} FROM members
-    WHERE membership_id ILIKE ${like} OR name ILIKE ${like} OR mobile ILIKE ${like} OR email ILIKE ${like}
+    WHERE membership_id ILIKE ${like} OR name ILIKE ${like} OR surname ILIKE ${like} OR concat_ws(' ', name, surname) ILIKE ${like} OR concat_ws(' ', surname, name) ILIKE ${like} OR mobile ILIKE ${like} OR email ILIKE ${like}
     ORDER BY id DESC LIMIT 100`;
 }
 

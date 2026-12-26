@@ -20,7 +20,7 @@ const NOT_CONNECTED = { message: "The database is not connected yet. Please try 
 
 export async function register(_: FormState, data: FormData): Promise<FormState> {
   if (!process.env.DATABASE_URL) return NOT_CONNECTED;
-  const required = { name: "Name", gothram: "Gothram", mandal: "Mandal", district: "District", village: "Village", houseNo: "House number" };
+  const required = { name: "Name", surname: "Surname", gothram: "Gothram", mandal: "Mandal", district: "District", village: "Village", houseNo: "House number" };
   for (const [field, label] of Object.entries(required)) {
     if (!text(data, field)) return { message: `${label} is required.` };
   }
@@ -47,7 +47,7 @@ export async function register(_: FormState, data: FormData): Promise<FormState>
   let id: number;
   try {
     id = await insertMember({
-      name: text(data, "name"), mobile, email,
+      name: text(data, "name"), surname: text(data, "surname"), mobile, email,
       blood_group: text(data, "bloodGroup"), marital_status: text(data, "maritalStatus"),
       gothram: text(data, "gothram"), mandal: text(data, "mandal"), district: text(data, "district"),
       village: text(data, "village"), house_no: text(data, "houseNo"), landmark: text(data, "landmark"),
@@ -89,6 +89,17 @@ export async function login(_: FormState, data: FormData): Promise<FormState> {
 export async function logout() {
   await destroySession();
   redirect(ADMIN_SITE ? "/login" : "/");
+}
+
+export async function saveSurname(_: FormState, data: FormData): Promise<FormState> {
+  const session = await getSession();
+  if (session?.role !== "member") return { message: "Please log in again." };
+  const surname = text(data, "surname");
+  if (!surname || surname.length > 60) return { message: "Enter your surname." };
+  const sql = await db();
+  await sql`UPDATE members SET surname = ${surname} WHERE id = ${session.userId}`;
+  revalidatePath("/profile");
+  return { message: "Saved.", ok: true };
 }
 
 export async function updatePhoto(_: FormState, data: FormData): Promise<FormState> {

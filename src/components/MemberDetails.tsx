@@ -8,7 +8,7 @@ export const card = "rounded-2xl border border-emerald-100 bg-white p-6 shadow-[
 export function MemberSummary({ member, purchases }: { member: Member; purchases: Purchase[] }) {
   const active = purchases.filter((p) => !p.cancelled_at);
   const details = [
-    ["Full Name", member.name], ["Mobile Number", member.mobile], ["Email ID", member.email],
+    ["Full Name", [member.name, member.surname].filter(Boolean).join(" ")], ["Mobile Number", member.mobile], ["Email ID", member.email],
     ["Blood Group", member.blood_group], ["Marital Status", member.marital_status], ["Membership Joining Date", formatDate(member.joined_at)],
     ["Gothram", member.gothram], ["Village", member.village], ["Mandal", member.mandal], ["District", member.district],
     ["House No.", member.house_no], ["Nearby Landmark", member.landmark || "—"],

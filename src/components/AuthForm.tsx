@@ -9,7 +9,8 @@ import { useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { Eye, EyeOff, Home, IdCard, Landmark, Lock, Mail, MapPin, Phone, User } from "lucide-react";
 
 const REGISTER_FIELDS = [
-  { name: "name", label: "Name & Surname", icon: User, autoComplete: "name" },
+  { name: "name", label: "Name", icon: User, autoComplete: "given-name" },
+  { name: "surname", label: "Surname", icon: User, autoComplete: "family-name" },
   { name: "email", label: "Email ID", icon: Mail, type: "email", autoComplete: "email" },
   { name: "gothram", label: "Gothram", icon: IdCard },
   { name: "mandal", label: "Mandal", icon: MapPin },
