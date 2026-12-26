@@ -19,6 +19,7 @@ export default function Header() {
   }, [pathname]);
 
   async function handleLogout() {
+    window.dispatchEvent(new Event("avam:logout"));
     setUser(null);
     setOpen(false);
     await logout();

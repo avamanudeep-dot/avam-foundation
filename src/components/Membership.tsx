@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import CardSlot from "@/components/CardSlot";
 import { ArrowRight, CheckCircle2, Infinity as InfinityIcon, User } from "lucide-react";
 
 const FIELDS = [
@@ -58,14 +59,14 @@ export default function Membership() {
 
         <div className="relative flex items-center justify-center overflow-hidden rounded-[26px] border border-emerald-50 bg-[linear-gradient(135deg,#edf6ea_0%,#fff_65%)] p-6 sm:p-10">
           <div className="absolute -left-16 -top-16 h-40 w-40 rounded-full border-[20px] border-emerald-100/70" />
-          <MembershipCard />
+          <CardSlot><SampleCard /></CardSlot>
         </div>
       </div>
     </section>
   );
 }
 
-function MembershipCard() {
+function SampleCard() {
   return (
     <div className="relative w-full max-w-md sm:pt-20">
       <div className="pointer-events-none absolute right-0 top-0 hidden text-right font-display text-sm italic leading-tight text-brand-green/60 sm:block">
