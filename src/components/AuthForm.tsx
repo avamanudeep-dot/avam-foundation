@@ -6,7 +6,7 @@ import { login, register } from "@/app/actions";
 import { useServerForm } from "@/components/useServerForm";
 import { BLOOD_GROUPS, MARITAL_STATUSES } from "@/lib/options";
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
-import { Eye, EyeOff, Home, IdCard, Landmark, Lock, Mail, MapPin, Phone, User } from "lucide-react";
+import { CalendarDays, Eye, EyeOff, Home, IdCard, Landmark, Lock, Mail, MapPin, Phone, User } from "lucide-react";
 
 const REGISTER_FIELDS = [
   { name: "name", label: "Name", icon: User, autoComplete: "given-name" },
@@ -66,6 +66,13 @@ export default function AuthForm({ mode, adminOnly = false }: { mode: "login" | 
           <>
               <form method="post" onSubmit={(event) => { setNotice(""); onSubmit(event); }} className="mt-5 space-y-3">
                 {!isLogin && REGISTER_FIELDS.map(({ optional, ...field }) => <Input key={field.name} {...field} required={!optional} />)}
+                {!isLogin && (
+                  <label className="flex items-center gap-3 rounded-xl border border-slate-300 bg-white/70 px-4 focus-within:border-brand-green focus-within:ring-2 focus-within:ring-emerald-100">
+                    <CalendarDays size={18} className="shrink-0 text-slate-500" />
+                    <span className="whitespace-nowrap text-sm text-slate-500">Date of Birth</span>
+                    <input type="date" name="dob" required min="1900-01-01" autoComplete="bday" className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none" />
+                  </label>
+                )}
                 <Input name="mobile" label="Mobile Number" icon={Phone} prefix="+91" type="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" title="Enter a 10 digit mobile number" autoComplete="tel-national" />
                 <Input name="password" label="Password" icon={Lock} type={show ? "text" : "password"} minLength={8} autoComplete={isLogin ? "current-password" : "new-password"} end={eye} />
                 {!isLogin && <Input name="confirm" label="Confirm Password" icon={Lock} type={show ? "text" : "password"} minLength={8} autoComplete="new-password" />}

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { MemberSummary, card } from "@/components/MemberDetails";
 import PhotoForm from "@/components/PhotoForm";
 import MembershipCard from "@/components/MembershipCard";
-import SurnameForm from "@/components/SurnameForm";
+import MissingDetailsForm from "@/components/MissingDetailsForm";
 import { getSession } from "@/lib/server/auth";
 import { getMember, getPurchases } from "@/lib/server/members";
 
@@ -22,7 +22,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       <div className="mx-auto mb-6 max-w-3xl">
         <MembershipCard member={member} />
       </div>
-      {!member.surname && <div className={`${card} mb-4`}><SurnameForm /></div>}
+      {(!member.surname || !member.dob) && <div className={`${card} mb-4`}><MissingDetailsForm surname={!member.surname} dob={!member.dob} /></div>}
       <MemberSummary member={member} purchases={await getPurchases(member.id)} />
       <div className={`${card} mt-4`}>
         <PhotoForm />

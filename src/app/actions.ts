@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { CLUBS } from "@/lib/clubs";
+import { validDob } from "@/lib/dob";
 import { BLOOD_GROUPS, MARITAL_STATUSES } from "@/lib/options";
 import { ADMIN_SITE } from "@/lib/site";
 import { createSession, destroySession, getSession, requireAdmin } from "@/lib/server/auth";
@@ -32,6 +33,7 @@ export async function register(_: FormState, data: FormData): Promise<FormState>
   if (!MOBILE.test(mobile)) return { message: "Enter a valid 10 digit mobile number." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { message: "Enter a valid email address." };
   if (!BLOOD_GROUPS.includes(text(data, "bloodGroup"))) return { message: "Choose your blood group." };
+  if (!validDob(text(data, "dob"))) return { message: "Enter your date of birth." };
   if (!MARITAL_STATUSES.includes(text(data, "maritalStatus"))) return { message: "Choose your marital status." };
   if (password.length < 8 || password.length > 100) return { message: "The password must be 8 to 100 characters." };
   if (password !== data.get("confirm")) return { message: "The two passwords do not match." };
@@ -47,7 +49,7 @@ export async function register(_: FormState, data: FormData): Promise<FormState>
   let id: number;
   try {
     id = await insertMember({
-      name: text(data, "name"), surname: text(data, "surname"), mobile, email,
+      name: text(data, "name"), surname: text(data, "surname"), dob: text(data, "dob"), mobile, email,
       blood_group: text(data, "bloodGroup"), marital_status: text(data, "maritalStatus"),
       gothram: text(data, "gothram"), mandal: text(data, "mandal"), district: text(data, "district"),
       village: text(data, "village"), house_no: text(data, "houseNo"), landmark: text(data, "landmark"),
@@ -91,13 +93,17 @@ export async function logout() {
   redirect(ADMIN_SITE ? "/login" : "/");
 }
 
-export async function saveSurname(_: FormState, data: FormData): Promise<FormState> {
+export async function saveMissingDetails(_: FormState, data: FormData): Promise<FormState> {
   const session = await getSession();
   if (session?.role !== "member") return { message: "Please log in again." };
   const surname = text(data, "surname");
-  if (!surname || surname.length > 60) return { message: "Enter your surname." };
+  const dob = text(data, "dob");
+  if (data.has("surname") && (!surname || surname.length > 60)) return { message: "Enter your surname." };
+  if (data.has("dob") && !validDob(dob)) return { message: "Enter your date of birth." };
   const sql = await db();
-  await sql`UPDATE members SET surname = ${surname} WHERE id = ${session.userId}`;
+  // only fills what is still empty
+  if (surname) await sql`UPDATE members SET surname = ${surname} WHERE id = ${session.userId} AND surname = ''`;
+  if (dob) await sql`UPDATE members SET dob = ${dob} WHERE id = ${session.userId} AND dob = ''`;
   revalidatePath("/profile");
   return { message: "Saved.", ok: true };
 }

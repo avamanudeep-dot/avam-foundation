@@ -96,3 +96,4 @@ INSERT INTO counters (name, value) VALUES ('media_seeded', 1) ON CONFLICT (name)
 
 -- added for the membership card; members who joined earlier have it empty
 ALTER TABLE members ADD COLUMN IF NOT EXISTS surname text NOT NULL DEFAULT '';
+ALTER TABLE members ADD COLUMN IF NOT EXISTS dob text NOT NULL DEFAULT '';
