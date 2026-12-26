@@ -32,7 +32,7 @@ function Input({ label, icon: Icon, prefix, end, ...props }: InputProps) {
   );
 }
 
-export default function AuthForm({ mode }: { mode: "login" | "register" }) {
+export default function AuthForm({ mode, adminOnly = false }: { mode: "login" | "register"; adminOnly?: boolean }) {
   const isLogin = mode === "login";
   const { state, pending, onSubmit } = useServerForm(isLogin ? login : register);
   const [notice, setNotice] = useState("");
@@ -95,10 +95,12 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
 
           {message && <p role="status" className="mt-3 rounded-xl bg-amber-100 px-4 py-2.5 text-center text-sm text-amber-900">{message}</p>}
 
-            <p className="mt-4 text-center text-sm text-slate-600">
-              {isLogin ? "Don’t have an account? " : "Already have an account? "}
-              <Link href={isLogin ? "/register" : "/login"} className="font-bold text-[#0b4a22] underline">{isLogin ? "Sign Up" : "Login"}</Link>
-            </p>
+            {!adminOnly && (
+              <p className="mt-4 text-center text-sm text-slate-600">
+                {isLogin ? "Don’t have an account? " : "Already have an account? "}
+                <Link href={isLogin ? "/register" : "/login"} className="font-bold text-[#0b4a22] underline">{isLogin ? "Sign Up" : "Login"}</Link>
+              </p>
+            )}
           <Lotus className="mx-auto mt-3 w-16" />
       </div>
     </div>

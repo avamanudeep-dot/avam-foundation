@@ -13,3 +13,20 @@ services:
         value: 24
       - key: DATABASE_URL
         sync: false
+
+  # separate website for adding and editing photos and videos
+  - type: web
+    name: avam-admin
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /login
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: SITE_MODE
+        value: admin
+      - key: DATABASE_URL
+        sync: false

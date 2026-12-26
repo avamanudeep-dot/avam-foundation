@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { CLUBS } from "@/lib/clubs";
 import { BLOOD_GROUPS, MARITAL_STATUSES } from "@/lib/options";
+import { ADMIN_SITE } from "@/lib/site";
 import { createSession, destroySession, getSession, requireAdmin } from "@/lib/server/auth";
 import { db, isDuplicate } from "@/lib/server/db";
 import { getMemberByMembershipId, insertMember } from "@/lib/server/members";
@@ -80,13 +81,14 @@ export async function login(_: FormState, data: FormData): Promise<FormState> {
     return { message: "Wrong mobile number or password." };
   }
   failures.delete(mobile);
+  if (ADMIN_SITE && !admin) return { message: "Only administrators can log in here." };
   await createSession({ role: admin ? "admin" : "member", userId: user.id }, data.get("remember") === "on");
-  redirect(admin ? "/admin" : "/profile");
+  redirect(ADMIN_SITE ? "/admin/media" : admin ? "/admin" : "/profile");
 }
 
 export async function logout() {
   await destroySession();
-  redirect("/");
+  redirect(ADMIN_SITE ? "/login" : "/");
 }
 
 export async function updatePhoto(_: FormState, data: FormData): Promise<FormState> {

@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SiteChrome from "@/components/SiteChrome";
+import { ADMIN_SITE } from "@/lib/site";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -28,9 +29,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} ${playfair.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <SiteChrome><Header /></SiteChrome>
+        {!ADMIN_SITE && <SiteChrome><Header /></SiteChrome>}
         <main className="flex flex-1 flex-col">{children}</main>
-        <SiteChrome><Footer /></SiteChrome>
+        {!ADMIN_SITE && <SiteChrome><Footer /></SiteChrome>}
       </body>
     </html>
   );

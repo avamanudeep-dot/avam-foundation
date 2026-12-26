@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/server/auth";
 import AuthForm from "@/components/AuthForm";
+import { ADMIN_SITE } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Login — AVAM Foundation" };
 
 export default async function LoginPage() {
   const session = await getSession();
-  if (session) redirect(session.role === "admin" ? "/admin" : "/profile");
-  return <AuthForm mode="login" />;
+  if (session?.role === "admin") redirect(ADMIN_SITE ? "/admin/media" : "/admin");
+  if (session && !ADMIN_SITE) redirect("/profile");
+  return <AuthForm mode="login" adminOnly={ADMIN_SITE} />;
 }
