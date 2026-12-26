@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import MembershipCard from "@/components/MembershipCard";
 import type { Member } from "@/lib/server/members";
 
-// Shows the sample card to visitors and their own card to a logged in member.
+// Visitors see the membership details and sample card; a logged in member sees only their own card.
 export default function CardSlot({ children }: { children: ReactNode }) {
   const [member, setMember] = useState<Member | null>(null);
 
@@ -16,5 +16,5 @@ export default function CardSlot({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("avam:logout", clear);
   }, []);
 
-  return member ? <div className="relative w-full"><MembershipCard member={member} /></div> : children;
+  return member ? <div className="mx-auto w-full max-w-3xl"><MembershipCard member={member} /></div> : children;
 }
