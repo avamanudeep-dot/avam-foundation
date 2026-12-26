@@ -28,28 +28,24 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         <h2 className="mb-3 font-bold text-[#093c2c]">Record a club purchase for {member.membership_id}</h2>
         <PurchaseForm membershipId={member.membership_id} owned={purchases.filter((p) => !p.cancelled_at).map((p) => p.club_slug)} />
       </div>
-      <div className={`${card} overflow-x-auto`}>
+      <div className={card}>
         <h2 className="mb-3 font-bold text-[#093c2c]">Purchase history</h2>
         {purchases.length === 0 ? <p className="text-sm text-slate-500">No purchases yet.</p> : (
-          <table className="w-full min-w-[520px] text-left text-sm">
-            <tbody>
-              {purchases.map((p) => (
-                <tr key={p.id} className="border-t border-emerald-50">
-                  <td className="py-3 pr-3 font-semibold">{p.club_name}</td>
-                  <td className="pr-3">₹{p.amount.toLocaleString("en-IN")}/month</td>
-                  <td className="pr-3">{formatDate(p.purchased_at)}</td>
-                  <td>
-                    {p.cancelled_at ? <span className="text-slate-400">Cancelled {formatDate(p.cancelled_at)}</span> : (
-                      <form action={cancelPurchase}>
-                        <input type="hidden" name="purchaseId" value={p.id} />
-                        <button className="font-semibold text-rose-600 underline">Cancel</button>
-                      </form>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className="text-sm">
+            {purchases.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-emerald-50 py-3">
+                <span className="w-full font-semibold sm:w-auto sm:flex-1">{p.club_name}</span>
+                <span>₹{p.amount.toLocaleString("en-IN")}/month</span>
+                <span>{formatDate(p.purchased_at)}</span>
+                {p.cancelled_at ? <span className="text-slate-400">Cancelled {formatDate(p.cancelled_at)}</span> : (
+                  <form action={cancelPurchase}>
+                    <input type="hidden" name="purchaseId" value={p.id} />
+                    <button className="font-semibold text-rose-600 underline">Cancel</button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </section>

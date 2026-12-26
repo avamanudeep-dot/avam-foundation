@@ -6,7 +6,6 @@ export const NAV_LINKS = [
   { label: "Our Work", href: "/our-work" },
   { label: "Gallery", href: "/gallery" },
   { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
 ];
 
 export const INSTAGRAM_URL = "https://www.instagram.com/aryavysyamuddhubidda";

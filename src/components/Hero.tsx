@@ -24,10 +24,13 @@ export default function Hero() {
           </div>
           <div className="mt-6 flex flex-wrap gap-5">{STATS.map(({ icon: Icon, label }) => <div key={label} className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#deefda] text-brand-green"><Icon size={17} /></span><span className="whitespace-pre-line text-xs font-medium text-slate-700">{label}</span></div>)}</div>
         </div>
+        <div className="relative z-10 h-64 overflow-hidden rounded-3xl sm:h-96 lg:hidden">
+          <Image src="/images/hero-girl-generated.png" alt="A smiling child supported by AVAM Foundation" fill sizes="100vw" className="object-cover object-[74%_25%]" priority />
+        </div>
         <div className="relative mx-auto hidden h-full min-h-[430px] w-full max-w-none overflow-visible lg:block">
           <div className="absolute left-[-58px] top-[62px] z-10 -rotate-6 font-display text-[22px] italic leading-[.9] text-[#073d49]">Small<br />Support<br />Big Change</div>
           <div className="absolute inset-y-0 right-[-90px] w-[660px] overflow-hidden rounded-bl-[46%]"><Image src="/images/hero-girl-generated.png" alt="A smiling child supported by AVAM Foundation" fill sizes="660px" className="object-cover object-[74%_center]" priority /></div>
-          <div className="absolute bottom-5 right-[-28px] z-10 max-w-[205px] -rotate-[16deg] bg-[#e6f2df]/95 px-7 py-5 text-[12px] font-medium leading-relaxed text-[#063d31] shadow-sm">&ldquo;A stronger society is built by compassionate people.&rdquo;<span className="mt-1 block text-[11px] font-semibold text-brand-green">— AVAM Foundation</span></div>
+          <div className="absolute bottom-5 right-0 z-10 xl:right-[-28px] max-w-[205px] -rotate-[16deg] bg-[#e6f2df]/95 px-7 py-5 text-[12px] font-medium leading-relaxed text-[#063d31] shadow-sm">&ldquo;A stronger society is built by compassionate people.&rdquo;<span className="mt-1 block text-[11px] font-semibold text-brand-green">— AVAM Foundation</span></div>
         </div>
       </div>
     </section>

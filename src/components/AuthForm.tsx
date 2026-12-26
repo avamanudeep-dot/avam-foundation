@@ -91,10 +91,6 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
                 <button type="submit" disabled={pending} className={`${button} disabled:opacity-60`}>{pending ? "Please wait…" : isLogin ? "Login" : "Sign Up"}</button>
               </form>
 
-              <div className="my-3 flex items-center gap-3 text-xs font-semibold text-slate-600"><span className="h-px flex-1 bg-[#cbb161]" />OR<span className="h-px flex-1 bg-[#cbb161]" /></div>
-              <button type="button" onClick={() => setNotice("Google sign in is not available yet.")} className="flex w-full items-center justify-center gap-3 rounded-full border border-[#cbb161] bg-white py-3 text-sm font-bold text-slate-800">
-                <GoogleIcon /> Continue with Google
-              </button>
           </>
 
           {message && <p role="status" className="mt-3 rounded-xl bg-amber-100 px-4 py-2.5 text-center text-sm text-amber-900">{message}</p>}
@@ -124,17 +120,6 @@ function Lotus({ className }: { className: string }) {
       <path d="M32 3c7 8 7 20 0 29-7-9-7-21 0-29Z" />
       <path d="M32 32c-10 0-18-6-19-19 10 1 17 8 19 19Zm0 0c10 0 18-6 19-19-10 1-17 8-19 19Z" />
       <path d="M32 33C20 36 8 32 3 23c9-2 20 1 29 10Zm0 0c12 3 24-1 29-10-9-2-20 1-29 10Z" />
-    </svg>
-  );
-}
-
-function GoogleIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
-      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z" />
-      <path fill="#4285F4" d="M47 24.5c0-1.6-.2-3.1-.4-4.5H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.5z" />
-      <path fill="#FBBC05" d="M10.5 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z" />
-      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z" />
     </svg>
   );
 }

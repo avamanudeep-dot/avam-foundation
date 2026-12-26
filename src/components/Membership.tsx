@@ -18,7 +18,7 @@ export default function Membership() {
     <section id="membership" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-[26px] border border-emerald-100 bg-white p-6 shadow-[0_10px_25px_rgba(37,84,55,.08)] sm:p-8">
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-3">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-green text-white shadow-sm">
                 <User size={20} />
@@ -67,8 +67,8 @@ export default function Membership() {
 
 function MembershipCard() {
   return (
-    <div className="relative w-full max-w-md">
-      <div className="pointer-events-none absolute -right-6 -top-8 hidden text-right font-display text-sm italic leading-tight text-brand-green/60 sm:block">
+    <div className="relative w-full max-w-md sm:pt-20">
+      <div className="pointer-events-none absolute right-0 top-0 hidden text-right font-display text-sm italic leading-tight text-brand-green/60 sm:block">
         People
         <br />
         Support

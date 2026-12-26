@@ -1,5 +1,5 @@
 // Usage: npm run set-password
-// Asks for the database password, saves it in .env.local and checks the connection.
+// Asks for the database password, saves it in .env and checks the connection.
 import { readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { openDatabase } from "../src/lib/server/connect.mjs";
@@ -16,15 +16,15 @@ if (!password) {
   process.exit(1);
 }
 
-const file = readFileSync(".env.local", "utf8");
+const file = readFileSync(".env", "utf8");
 const line = /^(DATABASE_URL=postgres(?:ql)?:\/\/[^:\n]+:).*(@[^@\n]+)$/m;
 if (!line.test(file)) {
-  console.error("No DATABASE_URL connection string found in .env.local.");
+  console.error("No DATABASE_URL connection string found in .env.");
   process.exit(1);
 }
 // encoded so symbols like @ or # in the password do not break the address
 const saved = file.replace(line, (_, start, end) => start + encodeURIComponent(password) + end);
-writeFileSync(".env.local", saved);
+writeFileSync(".env", saved);
 
 process.env.DATABASE_URL = /^DATABASE_URL=(.*?)\r?$/m.exec(saved)[1];
 try {

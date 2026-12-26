@@ -5,7 +5,7 @@ import postgres from "postgres";
 
 export async function openDatabase() {
   const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL is empty. Paste your Supabase connection string into .env.local.");
+  if (!url) throw new Error("DATABASE_URL is empty. Paste your Supabase connection string into .env.");
   const local = ["localhost", "127.0.0.1"].includes(new URL(url).hostname);
   // prepare: false is required by Supabase's transaction pooler
   const sql = postgres(url, { ssl: local ? false : "require", prepare: false, max: 5, connect_timeout: 15, onnotice: () => {} });

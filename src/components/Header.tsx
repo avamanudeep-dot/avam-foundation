@@ -30,7 +30,7 @@ export default function Header() {
         <Link href="/" className="flex items-center gap-3">
           <Image src="/images/logo.png" alt="AVAM Foundation logo" width={44} height={44} />
           <span className="leading-tight">
-            <span className="block font-display text-lg font-bold tracking-wide text-brand-green sm:text-xl">
+            <span className="block font-display text-base font-bold tracking-wide text-brand-green min-[380px]:text-lg sm:text-xl">
               AVAM FOUNDATION
             </span>
             <span className="block text-[10px] uppercase tracking-[0.2em] text-neutral-500 sm:text-xs">
@@ -39,7 +39,7 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 lg:flex">
+        <nav className="hidden items-center gap-6 whitespace-nowrap xl:flex">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.label}
@@ -52,7 +52,7 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="hidden lg:block">
+        <div className="hidden whitespace-nowrap xl:block">
           {user ? (
             <div className="flex items-center gap-3">
               <Link href={home} className="flex max-w-40 items-center gap-1.5 text-sm font-semibold text-brand-green hover:underline"><User size={16} className="shrink-0" /><span className="truncate">{user.label}</span></Link>
@@ -67,7 +67,7 @@ export default function Header() {
         </div>
 
         <button
-          className="rounded-md p-2 text-neutral-700 lg:hidden"
+          className="rounded-md p-2 text-neutral-700 xl:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-label="Toggle menu"
         >
@@ -76,7 +76,7 @@ export default function Header() {
       </div>
 
       {open && (
-        <div className="border-t border-black/5 bg-white px-4 py-4 lg:hidden">
+        <div className="border-t border-black/5 bg-white px-4 py-4 xl:hidden">
           <nav className="flex flex-col gap-3">
             {NAV_LINKS.map((link) => (
               <Link
