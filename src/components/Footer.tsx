@@ -7,11 +7,11 @@ import {
   LinkedinIcon,
   YoutubeIcon,
 } from "@/components/icons/SocialIcons";
-import { INSTAGRAM_URL, NAV_LINKS } from "@/lib/navigation";
+import { FACEBOOK_URL, INSTAGRAM_URL, NAV_LINKS } from "@/lib/navigation";
 
 const SOCIALS = [
   { label: "Instagram", icon: InstagramIcon, href: INSTAGRAM_URL },
-  { label: "Facebook", icon: FacebookIcon, href: "#" },
+  { label: "Facebook", icon: FacebookIcon, href: FACEBOOK_URL },
   { label: "YouTube", icon: YoutubeIcon, href: "#" },
   { label: "LinkedIn", icon: LinkedinIcon, href: "#" },
 ];

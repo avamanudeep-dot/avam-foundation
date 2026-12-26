@@ -9,3 +9,4 @@ export const NAV_LINKS = [
 ];
 
 export const INSTAGRAM_URL = "https://www.instagram.com/aryavysyamuddhubidda";
+export const FACEBOOK_URL = "https://www.facebook.com/share/1AA8N5ZpoN/";
