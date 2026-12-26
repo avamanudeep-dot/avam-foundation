@@ -6,6 +6,9 @@ import SupportRow from "@/components/SupportRow";
 import Contest from "@/components/Contest";
 import Gallery from "@/components/Gallery";
 
+// picks up gallery changes within a minute
+export const revalidate = 60;
+
 export default function Home() {
   return (
     <>

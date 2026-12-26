@@ -68,3 +68,28 @@ ALTER TABLE counters ENABLE ROW LEVEL SECURITY;
 ALTER TABLE admins ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE club_purchases ENABLE ROW LEVEL SECURITY;
+
+-- gallery photos and videos, managed from /admin/media
+CREATE TABLE IF NOT EXISTS media (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  kind text NOT NULL CHECK (kind IN ('photo','video')),
+  caption text NOT NULL DEFAULT '',
+  -- a photo is either a file that ships with the website (src) or an upload (data)
+  src text,
+  data bytea,
+  data_type text,
+  youtube_id text,
+  version integer NOT NULL DEFAULT 1
+);
+ALTER TABLE media ENABLE ROW LEVEL SECURITY;
+
+-- put the website's four original photos in once, so the admin can edit them
+INSERT INTO media (kind, caption, src)
+SELECT 'photo', v.caption, v.src FROM (VALUES
+  ('Together We Grow', '/images/gallery-together.png'),
+  ('Support Builds Tomorrows', '/images/gallery-plant.png'),
+  ('Food Brings Hope', '/images/gallery-food.png'),
+  ('Education Changes Lives', '/images/gallery-education.png')
+) AS v(caption, src)
+WHERE NOT EXISTS (SELECT 1 FROM counters WHERE name = 'media_seeded');
+INSERT INTO counters (name, value) VALUES ('media_seeded', 1) ON CONFLICT (name) DO NOTHING;

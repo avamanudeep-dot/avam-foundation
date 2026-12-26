@@ -6,6 +6,9 @@ import Contest from "@/components/Contest";
 
 export const metadata: Metadata = { title: "Our Work — AVAM Foundation" };
 
+// picks up gallery changes within a minute
+export const revalidate = 60;
+
 export default function OurWorkPage() {
   return (
     <>

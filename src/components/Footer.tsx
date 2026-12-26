@@ -56,7 +56,8 @@ export default function Footer() {
 
       <div className="border-t border-black/5">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-neutral-500 sm:flex-row sm:px-6 lg:px-8">
-          <p>© 2024 AVAM Foundation. All rights reserved.</p>
+          <p className="text-center sm:text-left">© 2024 AVAM Foundation. All rights reserved.</p>
+          <p className="font-semibold">Developed by KVS Solutions Pvt. Ltd.</p>
           <p className="flex items-center gap-1">
             Together for a Better Tomorrow
             <Heart size={12} className="fill-brand-green text-brand-green" />

@@ -1,15 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Images, Leaf } from "lucide-react";
+import YouTube from "@/components/YouTube";
+import { publicMedia } from "@/lib/server/media";
 
-const PHOTOS = [
-  { src: "/images/gallery-education.png", caption: "Education\nChanges Lives" },
-  { src: "/images/gallery-food.png", caption: "Food Brings\nHope" },
-  { src: "/images/gallery-plant.png", caption: "Support\nBuilds Tomorrows" },
-  { src: "/images/gallery-together.png", caption: "Together\nWe Grow" },
-];
-
-export default function Gallery() {
+// all: every photo and video (Gallery page). Otherwise just the newest four photos.
+export default async function Gallery({ all = false }: { all?: boolean }) {
+  const media = await publicMedia();
+  const photos = media.filter((item) => item.kind === "photo").slice(0, all ? undefined : 4);
+  const videos = all ? media.filter((item) => item.youtube_id) : [];
   return (
     <section id="work" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -19,22 +18,26 @@ export default function Gallery() {
           </span>
           <h2 className="text-xl font-bold text-neutral-900">Our Work in Action</h2>
         </div>
-        <Link href="/gallery" className="flex items-center gap-2 rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-semibold text-neutral-800 hover:border-brand-green hover:text-brand-green">
-          View Gallery
-          <ArrowRight size={14} />
-        </Link>
+        {!all && (
+          <Link href="/gallery" className="flex items-center gap-2 rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-semibold text-neutral-800 hover:border-brand-green hover:text-brand-green">
+            View Gallery
+            <ArrowRight size={14} />
+          </Link>
+        )}
       </div>
 
       <div id="gallery" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        {PHOTOS.map((photo) => (
+        {photos.map((photo) => (
           <div
-            key={photo.src}
+            key={photo.id}
             className="group relative aspect-square overflow-hidden rounded-2xl shadow-sm"
           >
             <Image
               src={photo.src}
-              alt={photo.caption.replace("\n", " ")}
+              alt={photo.caption}
               fill
+              sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
+              unoptimized={photo.src.startsWith("/api/")}
               className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-linear-to-t from-black/55 via-black/0 to-black/0" />
@@ -51,6 +54,20 @@ export default function Gallery() {
           </p>
         </div>
       </div>
+
+      {videos.length > 0 && (
+        <>
+          <h2 className="mb-4 mt-10 text-xl font-bold text-neutral-900">Videos</h2>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {videos.map((video) => (
+              <figure key={video.id}>
+                <YouTube id={video.youtube_id!} title={video.caption} />
+                {video.caption && <figcaption className="mt-2 text-sm font-semibold text-neutral-800">{video.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </>
+      )}
     </section>
   );
 }
