@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Heart } from "lucide-react";
 import {
   FacebookIcon,
@@ -6,27 +7,22 @@ import {
   LinkedinIcon,
   YoutubeIcon,
 } from "@/components/icons/SocialIcons";
+import { INSTAGRAM_URL, NAV_LINKS } from "@/lib/navigation";
 
-const LINKS = [
-  { label: "Home", href: "#home" },
-  { label: "Membership", href: "#membership" },
-  { label: "Clubs", href: "#clubs" },
-  { label: "Support", href: "#support" },
-  { label: "Our Work", href: "#work" },
-  { label: "Gallery", href: "#gallery" },
-  { label: "About", href: "#about" },
-  { label: "Contact", href: "#contact" },
+const SOCIALS = [
+  { label: "Instagram", icon: InstagramIcon, href: INSTAGRAM_URL },
+  { label: "Facebook", icon: FacebookIcon, href: "#" },
+  { label: "YouTube", icon: YoutubeIcon, href: "#" },
+  { label: "LinkedIn", icon: LinkedinIcon, href: "#" },
 ];
-
-const SOCIALS = [InstagramIcon, FacebookIcon, YoutubeIcon, LinkedinIcon];
 
 export default function Footer() {
   return (
-    <footer id="about" className="mt-8 border-t border-black/5 bg-white">
+    <footer className="mt-8 border-t border-black/5 bg-white">
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 py-10 sm:px-6 lg:flex-row lg:items-start lg:justify-between lg:px-8">
-        <div id="contact" className="flex flex-col items-center gap-2 text-center lg:items-start lg:text-left">
+        <div className="flex flex-col items-center gap-2 text-center lg:items-start lg:text-left">
           <div className="flex items-center gap-2">
-            <Image src="/images/logo.svg" alt="AVAM Foundation logo" width={36} height={36} />
+            <Image src="/images/logo.png" alt="AVAM Foundation logo" width={36} height={36} />
             <span className="font-display text-lg font-bold text-brand-green">
               AVAM FOUNDATION
             </span>
@@ -35,20 +31,22 @@ export default function Footer() {
         </div>
 
         <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-neutral-600">
-          {LINKS.map((link) => (
-            <a key={link.label} href={link.href} className="hover:text-brand-green">
+          {NAV_LINKS.map((link) => (
+            <Link key={link.label} href={link.href} className="hover:text-brand-green">
               {link.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
         <div className="flex items-center gap-3">
-          {SOCIALS.map((Icon, i) => (
+          {SOCIALS.map(({ label, icon: Icon, href }) => (
             <a
-              key={i}
-              href="#"
+              key={label}
+              href={href}
+              target={href === "#" ? undefined : "_blank"}
+              rel="noopener noreferrer"
               className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-900 text-white transition-colors hover:bg-brand-green"
-              aria-label="Social link"
+              aria-label={label}
             >
               <Icon size={16} />
             </a>

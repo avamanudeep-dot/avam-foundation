@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, Images, Leaf } from "lucide-react";
 
 const PHOTOS = [
@@ -18,10 +19,10 @@ export default function Gallery() {
           </span>
           <h2 className="text-xl font-bold text-neutral-900">Our Work in Action</h2>
         </div>
-        <button className="flex items-center gap-2 rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-semibold text-neutral-800 hover:border-brand-green hover:text-brand-green">
+        <Link href="/gallery" className="flex items-center gap-2 rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-semibold text-neutral-800 hover:border-brand-green hover:text-brand-green">
           View Gallery
           <ArrowRight size={14} />
-        </button>
+        </Link>
       </div>
 
       <div id="gallery" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">

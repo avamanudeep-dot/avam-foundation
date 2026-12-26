@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, Heart, Leaf, Users } from "lucide-react";
 
 const STATS = [
@@ -18,8 +19,8 @@ export default function Hero() {
           <h1 className="font-display text-4xl font-bold leading-[.98] text-[#073c2c] sm:text-5xl lg:text-[54px]">Together for a<br /><span className="text-[#075a31]">Better Tomorrow</span></h1>
           <p className="mt-3 max-w-[510px] text-[13px] leading-relaxed text-slate-600 sm:text-sm">AVAM Foundation is a community-driven initiative to support education, families, and individuals in need. Join us to create opportunities and bring positive change to society.</p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <a href="#membership" className="flex items-center gap-2 rounded-md bg-[#006a35] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-green-light">Become a Member <ArrowRight size={16} /></a>
-            <a href="#support" className="flex items-center gap-2 rounded-md border border-[#0e6b3b] bg-white px-5 py-2.5 text-xs font-semibold text-[#075a31] transition-colors hover:border-brand-green hover:text-brand-green">Support a Cause</a>
+            <Link href="/membership" className="flex items-center gap-2 rounded-md bg-[#006a35] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-green-light">Become a Member <ArrowRight size={16} /></Link>
+            <Link href="/support" className="flex items-center gap-2 rounded-md border border-[#0e6b3b] bg-white px-5 py-2.5 text-xs font-semibold text-[#075a31] transition-colors hover:border-brand-green hover:text-brand-green">Support a Cause</Link>
           </div>
           <div className="mt-6 flex flex-wrap gap-5">{STATS.map(({ icon: Icon, label }) => <div key={label} className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#deefda] text-brand-green"><Icon size={17} /></span><span className="whitespace-pre-line text-xs font-medium text-slate-700">{label}</span></div>)}</div>
         </div>

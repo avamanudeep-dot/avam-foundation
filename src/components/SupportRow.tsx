@@ -1,5 +1,6 @@
 import { ArrowRight, Award, CheckCircle2, Gift, Heart, Sparkles } from "lucide-react";
 import { InstagramIcon } from "@/components/icons/SocialIcons";
+import { INSTAGRAM_URL } from "@/lib/navigation";
 
 const SUPPORT_POINTS = ["Only genuine people", "Verified by our team", "Home enquiry if required"];
 const MERIT_ITEMS = [
@@ -29,7 +30,7 @@ export default function SupportRow() {
           <SectionTitle icon={Gift} title="Special Days & Donations" subtitle="Turn a celebration into kindness." tone="bg-pink-100 text-pink-500" />
           <p className="relative mt-5 max-w-[330px] text-sm leading-relaxed text-slate-600">Celebrate your special day or any occasion by donating food or money. We share every act of kindness on Instagram.</p>
           <div className="relative mt-6 rounded-2xl border border-pink-100 bg-white/75 p-3"><p className="text-xs font-semibold text-pink-600">Make your day meaningful</p><p className="mt-0.5 text-xs text-slate-500">Food drives, gifts and community moments.</p></div>
-          <button className="relative mt-5 flex items-center gap-2 rounded-xl bg-[linear-gradient(100deg,#ec4899,#f97316)] px-5 py-3 text-sm font-bold text-white shadow-[0_8px_18px_rgba(236,72,153,.25)] transition hover:scale-[1.02]"><InstagramIcon size={17} /> Follow Our Instagram <ArrowRight size={15} /></button>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="relative mt-5 inline-flex items-center gap-2 rounded-xl bg-[linear-gradient(100deg,#ec4899,#f97316)] px-5 py-3 text-sm font-bold text-white shadow-[0_8px_18px_rgba(236,72,153,.25)] transition hover:scale-[1.02]"><InstagramIcon size={17} /> Follow Our Instagram <ArrowRight size={15} /></a>
         </article>
 
         <article className="group relative overflow-hidden rounded-[26px] border border-amber-100 bg-[linear-gradient(135deg,#fffdf4_0%,#fff_60%,#f5fff5_100%)] p-6 shadow-[0_10px_25px_rgba(56,83,68,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_35px_rgba(245,158,11,.16)]">

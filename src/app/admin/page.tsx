@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { card, formatDate } from "@/components/MemberDetails";
+import { requireAdmin } from "@/lib/server/auth";
+import { searchMembers } from "@/lib/server/members";
+
+export const metadata: Metadata = { title: "Admin — AVAM Foundation" };
+
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  await requireAdmin();
+  const q = String((await searchParams).q ?? "").slice(0, 100);
+  const members = await searchMembers(q);
+
+  return (
+    <section className="mx-auto w-full max-w-5xl px-4 py-10">
+      <h1 className="font-display text-3xl font-bold text-[#073c2c]">Admin Dashboard</h1>
+      <p className="mt-1 text-sm text-slate-500">Search a member, then open them to check details and record a club purchase.</p>
+      <form className="mt-5 flex gap-2">
+        <input name="q" defaultValue={q} aria-label="Search members" placeholder="Membership ID, name, mobile or email" className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm" />
+        <button className="rounded-xl bg-brand-green px-6 text-sm font-semibold text-white">Search</button>
+      </form>
+      <div className={`${card} mt-4 overflow-x-auto`}>
+        {members.length === 0 ? <p className="text-sm text-slate-500">{q ? "No member matches that search." : "No members have registered yet."}</p> : (
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead className="text-xs text-slate-400">
+              <tr>{["Membership ID", "Name", "Mobile", "Email", "Status", "Joined"].map((h) => <th key={h} className="pb-2 pr-3 font-medium">{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {members.map((m) => (
+                <tr key={m.id} className="border-t border-emerald-50">
+                  <td className="py-3 pr-3"><Link href={`/admin/members/${m.membership_id}`} className="font-bold text-brand-green underline">{m.membership_id}</Link></td>
+                  <td className="pr-3">{m.name}</td><td className="pr-3">{m.mobile}</td><td className="pr-3">{m.email}</td><td className="pr-3">{m.status}</td><td>{formatDate(m.joined_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </section>
+  );
+}

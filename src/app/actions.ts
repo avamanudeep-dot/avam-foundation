@@ -1,0 +1,141 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { CLUBS } from "@/lib/clubs";
+import { BLOOD_GROUPS, MARITAL_STATUSES } from "@/lib/options";
+import { createSession, destroySession, getSession, requireAdmin } from "@/lib/server/auth";
+import { db, isDuplicate } from "@/lib/server/db";
+import { getMemberByMembershipId, insertMember } from "@/lib/server/members";
+import { checkPassword, hashPassword } from "@/lib/server/password";
+import { readPhoto } from "@/lib/server/photo";
+
+export type FormState = { message: string; ok?: boolean };
+
+const text = (data: FormData, name: string) => String(data.get(name) ?? "").trim();
+const MOBILE = /^[6-9]\d{9}$/;
+
+const NOT_CONNECTED = { message: "The database is not connected yet. Please try later." };
+
+export async function register(_: FormState, data: FormData): Promise<FormState> {
+  if (!process.env.DATABASE_URL) return NOT_CONNECTED;
+  const required = { name: "Name", gothram: "Gothram", mandal: "Mandal", district: "District", village: "Village", houseNo: "House number" };
+  for (const [field, label] of Object.entries(required)) {
+    if (!text(data, field)) return { message: `${label} is required.` };
+  }
+  if ([...Object.keys(required), "landmark", "email"].some((field) => text(data, field).length > 120)) return { message: "One of the entries is too long." };
+
+  const mobile = text(data, "mobile");
+  const email = text(data, "email").toLowerCase();
+  const password = String(data.get("password") ?? "");
+  if (!MOBILE.test(mobile)) return { message: "Enter a valid 10 digit mobile number." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { message: "Enter a valid email address." };
+  if (!BLOOD_GROUPS.includes(text(data, "bloodGroup"))) return { message: "Choose your blood group." };
+  if (!MARITAL_STATUSES.includes(text(data, "maritalStatus"))) return { message: "Choose your marital status." };
+  if (password.length < 8 || password.length > 100) return { message: "The password must be 8 to 100 characters." };
+  if (password !== data.get("confirm")) return { message: "The two passwords do not match." };
+
+  const picture = await readPhoto(data.get("photo"));
+  if ("error" in picture) return { message: picture.error! };
+
+  const taken = { message: "This mobile number is already registered. Please log in." };
+  const sql = await db();
+  const [existing] = await sql`SELECT 1 FROM members WHERE mobile = ${mobile} UNION SELECT 1 FROM admins WHERE mobile = ${mobile}`;
+  if (existing) return taken;
+
+  let id: number;
+  try {
+    id = await insertMember({
+      name: text(data, "name"), mobile, email,
+      blood_group: text(data, "bloodGroup"), marital_status: text(data, "maritalStatus"),
+      gothram: text(data, "gothram"), mandal: text(data, "mandal"), district: text(data, "district"),
+      village: text(data, "village"), house_no: text(data, "houseNo"), landmark: text(data, "landmark"),
+      password_hash: hashPassword(password), ...picture,
+    });
+  } catch (error) {
+    if (isDuplicate(error)) return taken;
+    throw error;
+  }
+  await createSession({ role: "member", userId: id }, false);
+  redirect("/profile?welcome=1");
+}
+
+// Slows down password guessing: 5 wrong tries locks that number for 15 minutes.
+const failures = new Map<string, { count: number; until: number }>();
+const DUMMY_HASH = hashPassword("not-a-real-password");
+
+export async function login(_: FormState, data: FormData): Promise<FormState> {
+  if (!process.env.DATABASE_URL) return NOT_CONNECTED;
+  const mobile = text(data, "mobile");
+  const password = String(data.get("password") ?? "").slice(0, 100);
+  const failed = failures.get(mobile);
+  if (failed && failed.until > Date.now() && failed.count >= 5) return { message: "Too many wrong tries. Please wait 15 minutes." };
+
+  const sql = await db();
+  const [admin] = await sql`SELECT id, password_hash FROM admins WHERE mobile = ${mobile}`;
+  const user = admin ?? (await sql`SELECT id, password_hash FROM members WHERE mobile = ${mobile}`)[0];
+  if (!checkPassword(password, user?.password_hash ?? DUMMY_HASH) || !user) {
+    const count = failed && failed.until > Date.now() ? failed.count + 1 : 1;
+    failures.set(mobile, { count, until: Date.now() + 15 * 60 * 1000 });
+    return { message: "Wrong mobile number or password." };
+  }
+  failures.delete(mobile);
+  await createSession({ role: admin ? "admin" : "member", userId: user.id }, data.get("remember") === "on");
+  redirect(admin ? "/admin" : "/profile");
+}
+
+export async function logout() {
+  await destroySession();
+  redirect("/");
+}
+
+export async function updatePhoto(_: FormState, data: FormData): Promise<FormState> {
+  const session = await getSession();
+  if (session?.role !== "member") return { message: "Please log in again." };
+  const picture = await readPhoto(data.get("photo"));
+  if ("error" in picture) return { message: picture.error! };
+  if (!picture.photo) return { message: "Choose a photo first." };
+  const sql = await db();
+  await sql`UPDATE members SET photo = ${picture.photo}, photo_type = ${picture.photo_type} WHERE id = ${session.userId}`;
+  revalidatePath("/profile");
+  return { message: "Photo saved.", ok: true };
+}
+
+export async function recordPurchase(_: FormState, data: FormData): Promise<FormState> {
+  const admin = await requireAdmin();
+  const member = await getMemberByMembershipId(text(data, "membershipId"));
+  const club = CLUBS.find((c) => c.slug === text(data, "club"));
+  if (!member) return { message: "No member has that membership ID." };
+  if (!club) return { message: "Choose a club." };
+  if (data.get("verified") !== "on") return { message: "Tick the box to confirm you checked the member's details." };
+  if (member.status !== "Active") return { message: "This membership is inactive. Activate it first." };
+  try {
+    const sql = await db();
+    await sql`INSERT INTO club_purchases (member_id, club_slug, club_name, amount, purchased_at, recorded_by)
+      VALUES (${member.id}, ${club.slug}, ${club.name}, ${club.amount}, ${new Date().toISOString()}, ${admin.userId})`;
+  } catch (error) {
+    if (isDuplicate(error)) return { message: `${member.name} already has ${club.name}.` };
+    throw error;
+  }
+  revalidatePath(`/admin/members/${member.membership_id}`);
+  return { message: `${club.name} added to ${member.membership_id}.`, ok: true };
+}
+
+export async function cancelPurchase(data: FormData) {
+  await requireAdmin();
+  const id = Number(data.get("purchaseId"));
+  if (!Number.isInteger(id)) return;
+  const sql = await db();
+  await sql`UPDATE club_purchases SET cancelled_at = ${new Date().toISOString()} WHERE id = ${id} AND cancelled_at IS NULL`;
+  revalidatePath("/admin/members/[id]", "page");
+}
+
+export async function setStatus(data: FormData) {
+  await requireAdmin();
+  const id = Number(data.get("memberId"));
+  const status = data.get("status") === "Inactive" ? "Inactive" : "Active";
+  if (!Number.isInteger(id)) return;
+  const sql = await db();
+  await sql`UPDATE members SET status = ${status} WHERE id = ${id}`;
+  revalidatePath("/admin/members/[id]", "page");
+}

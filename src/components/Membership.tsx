@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, CheckCircle2, Infinity as InfinityIcon, User } from "lucide-react";
 
@@ -49,10 +50,10 @@ export default function Membership() {
             ))}
           </ul>
 
-          <button className="mt-6 flex items-center gap-2 rounded-xl bg-brand-green px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-green-light">
+          <Link href="/register" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-green px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-green-light">
             Register for Membership
             <ArrowRight size={16} />
-          </button>
+          </Link>
         </div>
 
         <div className="relative flex items-center justify-center overflow-hidden rounded-[26px] border border-emerald-50 bg-[linear-gradient(135deg,#edf6ea_0%,#fff_65%)] p-6 sm:p-10">
@@ -82,7 +83,7 @@ function MembershipCard() {
         <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand-green/10" />
 
         <div className="relative flex items-center gap-2 border-b border-emerald-50 pb-4">
-          <Image src="/images/logo.svg" alt="" width={28} height={28} />
+          <Image src="/images/logo.png" alt="" width={28} height={28} />
           <div>
             <p className="font-display text-lg font-bold text-brand-green">
               AVAM FOUNDATION
@@ -107,7 +108,7 @@ function MembershipCard() {
                 Membership ID
               </p>
               <p className="text-sm font-semibold text-neutral-800">
-                AVAM123456
+                AVAMXX
               </p>
             </div>
           </div>
