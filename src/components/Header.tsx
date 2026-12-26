@@ -37,6 +37,14 @@ export default function Header() {
             <span className="block text-[10px] uppercase tracking-[0.2em] text-neutral-500 sm:text-xs">
               Together for a Better Tomorrow
             </span>
+            <span className="mt-1 flex items-center gap-1.5 text-brand-green">
+              <Laurel />
+              <span className="text-lg font-extrabold leading-none sm:text-2xl">600+</span>
+              <span className="text-[10px] font-bold leading-[1.15] sm:text-xs">
+                Social Services<br />Successfully Served
+              </span>
+              <Laurel flip />
+            </span>
           </span>
         </Link>
 
@@ -104,5 +112,18 @@ export default function Header() {
         </div>
       )}
     </header>
+  );
+}
+
+// One side of the golden wreath around the "600+" badge.
+function Laurel({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg aria-hidden width="17" height="34" viewBox="0 0 17 34" className={`shrink-0 text-amber-500 ${flip ? "-scale-x-100" : ""}`}>
+      <path d="M15 32C6 28 2 18 8 5" fill="none" stroke="currentColor" strokeWidth="0.8" />
+      {/* leaves: x, y, angle */}
+      {[[9, 3, 40], [4, 7, -30], [9, 11, 50], [2, 14, -12], [8, 18, 40], [2, 22, -35], [9, 24, 20], [5, 29, -60], [12, 28, -5], [10, 33, -80]].map(([x, y, turn]) => (
+        <ellipse key={`${x}-${y}`} cx={x} cy={y} rx="1.2" ry="3" fill="currentColor" transform={`rotate(${turn} ${x} ${y})`} />
+      ))}
+    </svg>
   );
 }
