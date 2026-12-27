@@ -17,7 +17,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <p className="mt-1 text-sm text-slate-500">Search a member, then open them to check details and record a club purchase.</p>
       <Link href="/admin/media" className="mt-3 inline-block rounded-xl border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green">Manage photos &amp; videos</Link>
       <Link href="/admin/draw" className="ml-2 mt-3 inline-block rounded-xl border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green">Monthly Lucky Draw</Link>
-      {[["/admin/donations", "Club Donations"], ["/admin/activities", "Activity Reports"], ["/admin/payment-settings", "Payment Settings"]].map(([href, label]) => (
+      {[["/admin/donations", "Club Donations"], ["/admin/special-days", "Special Day Donations"], ["/admin/activities", "Activity Reports"], ["/admin/payment-settings", "Payment Settings"]].map(([href, label]) => (
         <Link key={href} href={href} className="ml-2 mt-3 inline-block rounded-xl border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green">{label}</Link>
       ))}
       <form className="mt-5 flex gap-2">

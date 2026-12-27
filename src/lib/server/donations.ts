@@ -110,6 +110,7 @@ export async function submitPayment(memberId: number, ref: string, utr: string, 
       if (!(await isMember(tx, memberId, found.club_slug)) && (await placesTaken(tx, found.club_slug, memberId)) >= club.limit) {
         return "Your place expired and the club is now full. If you already paid, please contact AVAM Foundation.";
       }
+      if ((await tx`SELECT 1 FROM special_donations WHERE upper(utr) = ${utr} AND status IN ('pending','approved')`).length) return "This UTR number was already submitted.";
       await tx`UPDATE donations SET status = 'pending', utr = ${utr}, screenshot = ${shot}, screenshot_type = ${shotType},
         submitted_at = ${now()}, decided_at = NULL, decided_by = NULL, reject_reason = NULL WHERE ref = ${ref}`;
       return null;

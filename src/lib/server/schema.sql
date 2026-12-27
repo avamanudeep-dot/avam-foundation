@@ -188,3 +188,23 @@ ALTER TABLE audit_log ENABLE ROW LEVEL SECURITY;
 ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE activities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE activity_files ENABLE ROW LEVEL SECURITY;
+
+-- special day contributions; donors need not be members
+CREATE TABLE IF NOT EXISTS special_donations (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  ref text NOT NULL UNIQUE,
+  name text NOT NULL,
+  mobile text NOT NULL,
+  occasion text NOT NULL,
+  occasion_date text NOT NULL,
+  amount integer NOT NULL,
+  status text NOT NULL DEFAULT 'due' CHECK (status IN ('due','pending','approved','rejected')),
+  utr text,
+  reject_reason text,
+  created_at text NOT NULL,
+  submitted_at text,
+  decided_at text,
+  decided_by integer REFERENCES admins(id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_special_payment_per_utr ON special_donations (upper(utr)) WHERE status IN ('pending','approved');
+ALTER TABLE special_donations ENABLE ROW LEVEL SECURITY;
