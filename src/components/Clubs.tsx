@@ -17,7 +17,7 @@ export default function Clubs({ slots }: { slots: Record<string, number> | null 
     <section id="clubs" className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-green-pale text-brand-green"><Users size={20} /></span><div><h2 className="font-display text-2xl font-bold text-[#093c2c]">Our Clubs</h2><p className="text-xs text-slate-500">Choose a club and be part of a bigger impact.</p></div></div>
-        <button className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-5 py-2 text-sm font-semibold text-brand-green hover:border-brand-green">Join a Club</button>
+        <Link href="/clubs" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-5 py-2 text-sm font-semibold text-brand-green hover:border-brand-green">Join a Club</Link>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {CLUBS.map(({ slug, name, amount, limit }) => {

@@ -1,18 +1,27 @@
+import nodemailer from "nodemailer";
 import { db } from "./db";
 
-// Sends through Resend. Without RESEND_API_KEY and EMAIL_FROM nothing is sent, and the reason is recorded.
+// Sends through Gmail (GMAIL_USER + GMAIL_APP_PASSWORD) or Resend (RESEND_API_KEY + EMAIL_FROM).
+// If neither is set nothing is sent, and the reason is recorded.
 export async function sendEmail(to: string, subject: string, html: string, attachment?: { filename: string; content: Uint8Array }) {
   if (!to) return;
+  const gmail = process.env.GMAIL_USER;
+  // Google shows app passwords in groups of four; the spaces are not part of it
+  const appPassword = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
+  const file = attachment && { filename: attachment.filename, content: Buffer.from(attachment.content) };
   let error: string | null = null;
   try {
-    if (!key || !from) error = "Email is not set up (RESEND_API_KEY / EMAIL_FROM).";
+    if (gmail && appPassword) {
+      const mail = nodemailer.createTransport({ service: "gmail", auth: { user: gmail, pass: appPassword }, connectionTimeout: 10_000, socketTimeout: 10_000 });
+      await mail.sendMail({ from: `AVAM Foundation <${gmail}>`, to, subject, html, attachments: file ? [file] : [] });
+    } else if (!key || !from) error = "Email is not set up (GMAIL_USER / GMAIL_APP_PASSWORD).";
     else {
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from, to, subject, html, attachments: attachment && [{ filename: attachment.filename, content: Buffer.from(attachment.content).toString("base64") }] }),
+        body: JSON.stringify({ from, to, subject, html, attachments: file && [{ filename: file.filename, content: file.content.toString("base64") }] }),
         signal: AbortSignal.timeout(10_000),
       });
       if (!response.ok) error = `Email service answered ${response.status}`;

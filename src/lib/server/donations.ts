@@ -58,8 +58,14 @@ export async function availableSlots(): Promise<Record<string, number> | null> {
   if (!process.env.DATABASE_URL) return null;
   try {
     const sql = await db();
-    const counts = await sql.begin((tx) => Promise.all(CLUBS.map((c) => placesTaken(tx, c.slug))));
-    return Object.fromEntries(CLUBS.map((c, i) => [c.slug, Math.max(0, c.limit - counts[i])]));
+    // one question for all six clubs, so the page does not wait for six answers
+    const rows = await sql<{ club_slug: string; n: number }[]>`SELECT club_slug, count(*)::int AS n FROM (
+        SELECT club_slug, member_id FROM club_purchases WHERE cancelled_at IS NULL
+        UNION
+        SELECT club_slug, member_id FROM donations WHERE status = 'pending' OR (status = 'reserved' AND expires_at > ${Date.now()})
+      ) taken GROUP BY club_slug`;
+    const taken = new Map(rows.map((r) => [r.club_slug, r.n]));
+    return Object.fromEntries(CLUBS.map((c) => [c.slug, Math.max(0, c.limit - (taken.get(c.slug) ?? 0))]));
   } catch (error) {
     console.error("Could not count club places:", (error as Error).message);
     return null;

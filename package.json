@@ -15,6 +15,7 @@
     "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^1.46.0",
     "next": "^16.5.3",
+    "nodemailer": "^11.4.1",
     "postgres": "^4.3.0",
     "react": "19.2.8",
     "react-dom": "19.2.8"
@@ -22,6 +23,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^24.19.5",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
