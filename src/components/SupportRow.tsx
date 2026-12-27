@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { ArrowRight, Award, CheckCircle2, Heart } from "lucide-react";
 import SpecialDayCard from "@/components/SpecialDayCard";
 
-const SUPPORT_POINTS = ["Only genuine people", "Verified by our team", "Home enquiry if required"];
+const SUPPORT_POINTS = ["Assistance for genuine cases", "Verified by our foundation team", "Home verification, if required"];
 const MERIT_ITEMS = [
   { title: "1 Lakh+ Job Placements", desc: "Engineering graduates earning ₹1 lakh+ in government jobs are celebrated." },
   { title: "10th Marks Excellence", desc: "High-achieving government-school students receive priority support." },
@@ -18,10 +19,14 @@ export default function SupportRow() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <article className="group relative overflow-hidden rounded-[26px] border border-rose-100 bg-[linear-gradient(135deg,#fff_0%,#fff7f8_100%)] p-6 shadow-[0_10px_25px_rgba(56,83,68,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_35px_rgba(229,86,117,.16)]">
           <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-rose-100/50" />
-          <SectionTitle icon={Heart} title="Support for Families & Children" subtitle="A helping hand, when it matters." tone="bg-rose-100 text-rose-500" />
-          <p className="relative mt-5 text-sm leading-relaxed text-slate-600">Single parent child, school fee or any other genuine problem — we will find a donor.</p>
+          <SectionTitle icon={Heart} title="Support for Families & Children" subtitle="A helping hand, when it matters most." tone="bg-rose-100 text-rose-500" />
+          <p className="relative mt-5 text-sm leading-relaxed text-slate-600">Supporting single-parent families, children&apos;s education and individuals facing genuine financial difficulties by connecting verified cases with compassionate donors.</p>
           <ul className="relative mt-5 grid gap-2.5">{SUPPORT_POINTS.map((point) => <li key={point} className="flex items-center gap-2.5 text-sm font-medium text-slate-700"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><CheckCircle2 size={13} /></span>{point}</li>)}</ul>
-          <button className="relative mt-6 flex items-center gap-2 rounded-xl bg-[#0a6b3a] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#07572f]">Request Support <ArrowRight size={16} /></button>
+          <Link href="/helping-hands/apply" className="relative mt-6 inline-flex items-center gap-2 rounded-xl bg-[#0a6b3a] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#07572f]">Request Support <ArrowRight size={16} /></Link>
+          <div className="relative mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-[#0a6b3a]">
+            <Link href="/helping-hands/track" className="underline">Track Your Request</Link>
+            <Link href="/helping-hands" className="underline">Families who need help</Link>
+          </div>
         </article>
 
         <SpecialDayCard />

@@ -208,3 +208,68 @@ CREATE TABLE IF NOT EXISTS special_donations (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS one_special_payment_per_utr ON special_donations (upper(utr)) WHERE status IN ('pending','approved');
 ALTER TABLE special_donations ENABLE ROW LEVEL SECURITY;
+
+-- Helping Hands: support applications, their files and history, and donations to them
+CREATE TABLE IF NOT EXISTS help_requests (
+  id integer PRIMARY KEY,
+  ref text NOT NULL UNIQUE,
+  access_key text NOT NULL,
+  member_id integer REFERENCES members(id) ON DELETE SET NULL,
+  details jsonb NOT NULL,
+  mobile text NOT NULL,
+  email text NOT NULL DEFAULT '',
+  category text NOT NULL,
+  amount_needed integer NOT NULL CHECK (amount_needed > 0),
+  signature text NOT NULL,
+  status text NOT NULL DEFAULT 'submitted',
+  stage integer NOT NULL DEFAULT 0,
+  volunteer_id integer REFERENCES members(id) ON DELETE SET NULL,
+  enquiry_date text NOT NULL DEFAULT '',
+  assigned_donor text NOT NULL DEFAULT '',
+  delivered_amount integer NOT NULL DEFAULT 0,
+  public_summary text NOT NULL DEFAULT '',
+  published boolean NOT NULL DEFAULT false,
+  created_at text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS help_files (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  request_id integer NOT NULL REFERENCES help_requests(id) ON DELETE CASCADE,
+  name text NOT NULL,
+  data bytea NOT NULL,
+  data_type text NOT NULL,
+  at text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS help_log (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  request_id integer NOT NULL REFERENCES help_requests(id) ON DELETE CASCADE,
+  actor text NOT NULL,
+  action text NOT NULL,
+  -- only public entries are shown to the applicant
+  public boolean NOT NULL DEFAULT false,
+  at text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS help_donations (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  ref text NOT NULL UNIQUE,
+  request_id integer NOT NULL REFERENCES help_requests(id) ON DELETE CASCADE,
+  member_id integer REFERENCES members(id) ON DELETE SET NULL,
+  name text NOT NULL,
+  mobile text NOT NULL,
+  email text NOT NULL DEFAULT '',
+  amount integer NOT NULL CHECK (amount > 0),
+  utr text NOT NULL,
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+  reject_reason text,
+  receipt_no text UNIQUE,
+  created_at text NOT NULL,
+  decided_at text,
+  decided_by integer REFERENCES admins(id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_help_payment_per_utr ON help_donations (upper(utr)) WHERE status IN ('pending','approved');
+-- wrong tracking attempts, to stop guessing
+CREATE TABLE IF NOT EXISTS help_attempts (ref text NOT NULL, at bigint NOT NULL);
+ALTER TABLE help_requests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE help_files ENABLE ROW LEVEL SECURITY;
+ALTER TABLE help_log ENABLE ROW LEVEL SECURITY;
+ALTER TABLE help_donations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE help_attempts ENABLE ROW LEVEL SECURITY;

@@ -11,6 +11,7 @@ import { requireAdmin } from "@/lib/server/auth";
 import { db, isDuplicate } from "@/lib/server/db";
 import { emailBody, sendEmail, siteUrl } from "@/lib/server/email";
 import { getSettings, paymentsReady } from "@/lib/server/settings";
+import { utrTaken } from "@/lib/server/utr";
 
 const text = (data: FormData, name: string, max = 100) => String(data.get(name) ?? "").trim().slice(0, max);
 
@@ -39,12 +40,16 @@ export async function sendContribution(_: FormState, data: FormData): Promise<Fo
   if (!/^[A-Z0-9]{10,25}$/.test(utr)) return { message: "Enter the UTR / transaction number from your receipt (10 to 25 letters or numbers)." };
   const sql = await db();
   const used = { message: "This UTR number was already submitted." };
-  const [clubUse] = await sql`SELECT 1 FROM donations WHERE upper(utr) = ${utr} AND status IN ('pending','approved')`;
-  if (clubUse) return used;
   let row;
   try {
-    [row] = await sql`UPDATE special_donations SET status = 'pending', utr = ${utr}, submitted_at = ${new Date().toISOString()}, reject_reason = NULL
-      WHERE ref = ${ref} AND status IN ('due','rejected') RETURNING name, mobile, occasion, occasion_date, amount`;
+    const result = await sql.begin(async (tx) => {
+      if (await utrTaken(tx, utr)) return "used" as const;
+      const [found] = await tx`UPDATE special_donations SET status = 'pending', utr = ${utr}, submitted_at = ${new Date().toISOString()}, reject_reason = NULL
+        WHERE ref = ${ref} AND status IN ('due','rejected') RETURNING name, mobile, occasion, occasion_date, amount`;
+      return found;
+    });
+    if (result === "used") return used;
+    row = result;
   } catch (error) {
     if (isDuplicate(error)) return used;
     throw error;

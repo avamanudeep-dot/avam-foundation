@@ -17,7 +17,7 @@ export type FormState = { message: string; ok?: boolean };
 // only these pages may be opened after logging in
 const nextPage = (data: FormData) => {
   const next = String(data.get("next") ?? "");
-  return /^\/(clubs\/[a-z]+|admin\/donations\/[A-Z0-9-]+|admin\/special-days)$/.test(next) ? next : null;
+  return /^\/(clubs\/[a-z]+|admin\/donations\/[A-Z0-9-]+|admin\/special-days|admin\/helping-hands(\/AVAM-HH-\d+)?|helping-hands\/apply|volunteer)$/.test(next) ? next : null;
 };
 
 const text = (data: FormData, name: string) => String(data.get(name) ?? "").trim();
