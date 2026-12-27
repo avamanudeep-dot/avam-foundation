@@ -1,26 +1,26 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, ChevronDown, Cloud, Crown, FileText, Gem, Gift, HandHeart, Info, Earth, Star, Users } from "lucide-react";
-import type { ComponentType } from "react";
+import { ArrowRight, CalendarDays, Cloud, Crown, FileText, Gem, Gift, Handshake, Info, Leaf, Sprout, Star, Users } from "lucide-react";
+import type { ComponentType, ReactNode } from "react";
 import { CLUBS, type ClubSlug } from "@/lib/clubs";
 import { monthName } from "@/lib/month";
 import type { Winner } from "@/lib/server/draw";
 
 type Icon = ComponentType<{ size?: number; className?: string }>;
 
-const LOOKS: Record<ClubSlug, { icon: Icon; top: string; soft: string; accent: string }> = {
-  star: { icon: Star, top: "border-t-amber-500", soft: "bg-amber-100", accent: "text-amber-500" },
-  sky: { icon: Cloud, top: "border-t-sky-500", soft: "bg-sky-100", accent: "text-sky-600" },
-  earth: { icon: Earth, top: "border-t-green-600", soft: "bg-green-100", accent: "text-green-600" },
-  universe: { icon: PlanetIcon, top: "border-t-blue-600", soft: "bg-blue-100", accent: "text-blue-600" },
-  vip: { icon: Crown, top: "border-t-pink-600", soft: "bg-pink-100", accent: "text-pink-600" },
-  vvip: { icon: Gem, top: "border-t-purple-600", soft: "bg-purple-100", accent: "text-purple-600" },
+const LOOKS: Record<ClubSlug, { icon: Icon; iconBg: string; wave: string; soft: string }> = {
+  star: { icon: Star, iconBg: "from-amber-400 to-amber-600", wave: "#fbbf24", soft: "bg-amber-50" },
+  sky: { icon: Cloud, iconBg: "from-sky-400 to-blue-600", wave: "#38bdf8", soft: "bg-sky-50" },
+  earth: { icon: Sprout, iconBg: "from-green-400 to-green-600", wave: "#4ade80", soft: "bg-green-50" },
+  universe: { icon: PlanetIcon, iconBg: "from-indigo-500 to-blue-700", wave: "#818cf8", soft: "bg-indigo-50" },
+  vip: { icon: Crown, iconBg: "from-pink-400 to-pink-600", wave: "#f472b6", soft: "bg-pink-50" },
+  vvip: { icon: Gem, iconBg: "from-purple-500 to-violet-700", wave: "#c084fc", soft: "bg-purple-50" },
 };
 
-const STEPS: { icon: Icon; bg: string; title: string; text: string }[] = [
-  { icon: CalendarDays, bg: "bg-green-600", title: "1st – 12th of Every Month", text: "Club Registration & Donation (Mandatory)" },
-  { icon: Gift, bg: "bg-rose-500", title: "15th – 20th of Every Month", text: "Lucky Draw & Member Selection" },
-  { icon: HandHeart, bg: "bg-green-700", title: "Utilization of 75% Club Amount", text: "The selected member will organize any social service activity." },
-  { icon: FileText, bg: "bg-green-700", title: "Proof Required", text: "Submit clear evidence of the activity (e.g., bills, photos, videos and a short report)." },
+const STEPS: { icon: Icon; title: string; text: ReactNode; highlight?: boolean }[] = [
+  { icon: CalendarDays, title: "1st – 12th of Every Month", text: "Club Donation (Regular Process)" },
+  { icon: Gift, title: "15th – 20th of Every Month", text: <>Lucky Draw through<br />Member Selection</>, highlight: true },
+  { icon: Handshake, title: "Utilization of 75% Club Amount", text: "The selected member will organize any social service activity." },
+  { icon: FileText, title: "Proof Required", text: "Submit clear evidence of the activity (e.g., bills, photos, videos and a short report)." },
 ];
 
 export default function ClubsBoard({ winners }: { winners: Winner[] }) {
@@ -37,64 +37,102 @@ export default function ClubsBoard({ winners }: { winners: Winner[] }) {
         </div>
       </div>
 
-      <section className="mx-3 rounded-3xl bg-white p-3 shadow-[0_2px_18px_rgba(34,68,47,.07)] sm:mx-8 sm:p-4">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-green-50 text-green-800"><Users size={30} /></span>
-            <div>
-              <h2 className="text-2xl font-bold text-[#06331f]">Choose Your Club</h2>
-              <p className="text-[13px] text-slate-600">Select a club and be part of AVAM Foundation’s monthly social impact initiative.</p>
+      <section className="relative mx-auto w-full max-w-7xl overflow-hidden p-4">
+        <svg aria-hidden viewBox="0 0 600 140" preserveAspectRatio="none" className="pointer-events-none absolute right-0 top-0 h-28 w-1/2">
+          <path d="M120 0 C260 20 330 90 600 70 L600 0 Z" fill="#e4efd9" opacity="0.6" />
+          <path d="M300 0 C380 10 450 60 600 36 L600 0 Z" fill="#f3ead0" opacity="0.7" />
+        </svg>
+        <div className="relative grid items-start gap-4 lg:grid-cols-[minmax(0,874fr)_minmax(0,358fr)]">
+          <div className="contents lg:block">
+            <div className="order-1 flex items-start gap-3">
+              <span className="flex h-14 w-16 shrink-0 items-center justify-center rounded-xl bg-[#e3efe2] text-[#0b3b20]"><Users size={32} /></span>
+              <span aria-hidden className="h-[4.5rem] w-px shrink-0 bg-green-900/40" />
+              <div>
+                <h2 className="text-3xl font-extrabold leading-9 tracking-tight text-[#062a18] sm:text-4xl sm:leading-10">Choose Your Club</h2>
+                <p className="mt-0.5 text-base leading-5 text-slate-600">Select a club and be part of AVAM Foundation’s monthly social impact initiative.</p>
+                <span aria-hidden className="mt-2 block h-1 w-14 rounded-full bg-[#14572c]" />
+              </div>
             </div>
-          </div>
-          <a href="#process" className="flex items-center gap-2 rounded-xl border border-green-800 px-5 py-2 text-[15px] font-bold text-green-900 hover:bg-green-50"><Info size={18} /> How It Works?</a>
-        </div>
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {CLUBS.map(({ slug, name, amount, limit }) => {
-              const { icon: ClubIcon, top, soft, accent } = LOOKS[slug];
-              return (
-                <div key={slug} className={`flex h-full flex-col items-center rounded-2xl border border-t-[6px] border-slate-100 ${top} bg-white px-4 pb-3 pt-1 text-center shadow-[0_5px_14px_rgba(34,68,47,.12)]`}>
-                  <span className={`flex h-10 w-14 items-center justify-center rounded-[50%] ${soft} ${accent}`}><ClubIcon size={30} /></span>
-                  <h3 className="mt-1 text-lg font-bold leading-6 text-[#06261a]">{name}</h3>
-                  <p className="text-2xl font-bold leading-7 text-[#06331f]">₹{amount.toLocaleString("en-IN")} <span className="text-sm font-normal text-slate-500">/month donation</span></p>
-                  <p className={`mt-1.5 flex w-full max-w-[216px] items-center justify-center gap-2 rounded-full ${soft} py-1 text-[13px] font-bold text-slate-900`}><Users size={17} /> Registration Limit: {limit}</p>
-                  <Link href="/register" className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-green-800 py-1 text-[15px] font-bold text-green-900 transition-colors hover:bg-green-800 hover:text-white">Join Now <ArrowRight size={16} /></Link>
-                </div>
-              );
-            })}
-          </div>
-
-          <aside id="process" className="scroll-mt-24 rounded-2xl bg-[#e6f5e4] p-1.5">
-            <div className="flex items-center gap-3 px-2.5 py-1.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-green-900 text-white"><CalendarDays size={22} /></span>
-              <h2 className="text-lg font-bold text-[#06331f]">Monthly Club Process</h2>
+            <div className="order-2 flex flex-col gap-3 rounded-2xl border border-green-100 bg-[#e8f3e4] px-5 py-2.5 shadow-sm md:flex-row md:items-center lg:mt-4">
+              <div className="flex flex-1 items-center gap-4">
+                <CalendarDays size={32} className="shrink-0 text-[#0b4a24]" />
+                <p className="text-base leading-5 text-[#122b1d]">If you join as any Club donor, a <strong className="text-[#0b3b20]">monthly club donation must</strong> be made. It is a <strong className="text-[#0b3b20]">regular process</strong>.</p>
+              </div>
+              <span aria-hidden className="hidden h-10 w-px bg-green-900/25 md:block" />
+              <div className="flex items-center justify-center gap-3 text-[#8a5a0b]">
+                <Wreath />
+                <Gift size={36} strokeWidth={1.8} className="shrink-0" />
+                <p className="text-lg font-extrabold leading-5">Lucky Draw through<br />Member Selection</p>
+                <Wreath flip />
+              </div>
             </div>
-            <ol className="rounded-xl bg-white/80 px-2.5 py-2">
-              {STEPS.map(({ icon: StepIcon, bg, title, text }, i) => (
-                <li key={title}>
-                  <div className="flex items-start gap-3">
-                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${bg} text-white`}><StepIcon size={22} /></span>
-                    <div>
-                      <h3 className="text-sm font-bold text-[#06261a]">{title}</h3>
-                      <p className="text-xs leading-4 text-slate-700">{text}</p>
-                    </div>
+
+            <div className="order-4 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:mt-5">
+              {CLUBS.map(({ slug, name, amount, limit }) => {
+                const { icon: ClubIcon, iconBg, wave, soft } = LOOKS[slug];
+                return (
+                  <div key={slug} className="relative flex flex-col items-center overflow-hidden rounded-2xl border border-slate-100 bg-white px-4 pb-4 pt-2.5 text-center shadow-[0_6px_16px_rgba(34,68,47,.14)]">
+                    <svg aria-hidden viewBox="0 0 300 120" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-24 w-full">
+                      <path d="M0 0 H300 V30 C220 10 160 70 0 90 Z" fill={wave} opacity="0.14" />
+                      <path d="M0 0 H180 C130 30 70 50 0 56 Z" fill={wave} opacity="0.22" />
+                      <path d="M300 0 V70 C250 40 200 60 150 90 C200 40 230 10 300 0 Z" fill={wave} opacity="0.16" />
+                    </svg>
+                    {slug === "star" && <Leaf aria-hidden size={15} className="absolute left-2.5 top-2.5 text-amber-600" />}
+                    <span className={`relative flex h-12 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${iconBg} text-white shadow-md`}><ClubIcon size={32} /></span>
+                    <h3 className="relative mt-2 text-[22px] font-extrabold leading-7 text-[#062016]">{name}</h3>
+                    <p className={`relative mt-1.5 flex items-baseline gap-1.5 whitespace-nowrap rounded-xl ${soft} px-4 py-1`}>
+                      <span className="text-2xl font-extrabold text-[#062a18]">₹{amount.toLocaleString("en-IN")}</span>
+                      <span className="text-[15px] text-slate-700">/ month donation</span>
+                    </p>
+                    <p className={`relative mt-1.5 flex items-center gap-2 rounded-full ${soft} px-4 py-1 text-[13px] font-bold text-slate-900`}><Users size={16} /> Registration Limit: {limit}</p>
+                    <Link href="/register" className="relative mt-3 flex w-full items-center justify-center gap-3 rounded-lg bg-gradient-to-b from-[#12592c] to-[#083c1d] py-1.5 text-base font-bold text-white shadow transition hover:brightness-125">Join Now <ArrowRight size={18} /></Link>
                   </div>
-                  {i < STEPS.length - 1 && <ChevronDown aria-hidden size={22} strokeWidth={3} className="mx-auto text-green-800" />}
-                </li>
-              ))}
-            </ol>
-          </aside>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="contents lg:block">
+            <div className="order-3 flex justify-end">
+              <a href="#process" className="flex items-center gap-2 rounded-xl border border-[#14572c] bg-white px-5 py-2 text-base font-bold text-[#0b3b20] hover:bg-green-50"><Info size={22} /> How It Works?</a>
+            </div>
+
+            <aside id="process" className="order-5 scroll-mt-28 overflow-hidden rounded-3xl bg-gradient-to-b from-[#0b4a24] to-[#083c1d] shadow-[0_6px_18px_rgba(8,60,29,.25)] lg:mt-[4.25rem]">
+              <div className="flex items-center gap-4 px-6 py-3.5 text-white">
+                <CalendarDays size={32} className="shrink-0" />
+                <h2 className="text-2xl font-extrabold">Monthly Club Process</h2>
+              </div>
+              <div className="relative mx-1.5 mb-1.5 overflow-hidden rounded-[1.25rem] bg-white pb-12 pt-3">
+                <ol className="relative z-10">
+                  {STEPS.map(({ icon: StepIcon, title, text, highlight }, i) => (
+                    <li key={title} className="relative flex gap-3 px-3">
+                      {i < STEPS.length - 1 && <span aria-hidden className="absolute -bottom-2 left-9 top-14 border-l-2 border-dashed border-green-800/60" />}
+                      <span className={`mt-2 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br text-white shadow-md ${highlight ? "from-[#c99413] to-[#8a5a0b]" : "from-[#1c7a3a] to-[#0b4a24]"}`}><StepIcon size={24} /></span>
+                      <div className={`relative min-w-0 flex-1 py-2.5 ${highlight ? "rounded-xl bg-[#fdf1d8] px-3" : "px-1"} ${i > 1 ? "border-t border-slate-200" : ""}`}>
+                        {highlight && <span aria-hidden className="absolute -left-2 top-1/2 h-2 w-2 -translate-y-1/2 rotate-45 bg-[#a87a10]" />}
+                        <h3 className="text-base font-extrabold leading-6 tracking-tight text-[#0a2417] xl:whitespace-nowrap">{title}</h3>
+                        <p className="text-sm leading-[18px] text-slate-600">{text}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <svg aria-hidden viewBox="0 0 360 70" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-16 w-full">
+                  <path d="M360 0 C300 40 250 40 200 56 L360 56 Z" fill="#e9b949" />
+                  <path d="M0 70 C90 30 170 62 250 40 C300 28 330 20 360 8 L360 70 Z" fill="#7cb342" opacity="0.8" />
+                  <path d="M60 70 C150 45 250 64 360 24 L360 70 Z" fill="#0b4a24" />
+                </svg>
+              </div>
+            </aside>
+          </div>
         </div>
       </section>
 
-      <section className="mx-3 mt-4 rounded-3xl bg-white p-4 shadow-[0_2px_18px_rgba(34,68,47,.07)] sm:mx-8">
+      {winners.length > 0 && (
+      <section className="mx-4 mt-2 rounded-3xl bg-white p-4 shadow-[0_2px_18px_rgba(34,68,47,.07)] xl:mx-auto xl:w-full xl:max-w-[1248px]">
         <h2 className="flex items-center gap-2 text-xl font-bold text-[#06331f]">
-          <Gift size={22} className="text-rose-500" /> Lucky Draw Winners{winners.length > 0 && ` — ${monthName(winners[0].month)}`}
+          <Gift size={22} className="text-rose-500" /> Lucky Draw Winners — {monthName(winners[0].month)}
         </h2>
-        {winners.length === 0 ? (
-          <p className="mt-1 text-sm text-slate-600">Winners are selected from the 15th to the 20th of every month and will be shown here.</p>
-        ) : (
           <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {winners.map((w) => (
               <li key={w.club_slug} className={`rounded-2xl ${LOOKS[w.club_slug as ClubSlug]?.soft ?? "bg-green-100"} px-4 py-3`}>
@@ -104,12 +142,24 @@ export default function ClubsBoard({ winners }: { winners: Winner[] }) {
               </li>
             ))}
           </ul>
-        )}
       </section>
+      )}
     </div>
   );
 }
 
 function PlanetIcon({ size = 24, className = "" }: { size?: number; className?: string }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}><circle cx="12" cy="12" r="6" /><ellipse cx="12" cy="12" rx="11" ry="3.6" transform="rotate(-20 12 12)" /></svg>;
+}
+
+// Half of the golden wreath around "Lucky Draw through Member Selection".
+function Wreath({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg aria-hidden width="17" height="40" viewBox="0 0 17 34" className={`shrink-0 text-[#a87a10] ${flip ? "-scale-x-100" : ""}`}>
+      <path d="M15 32C6 28 2 18 8 5" fill="none" stroke="currentColor" strokeWidth="0.8" />
+      {[[9, 3, 40], [4, 7, -30], [9, 11, 50], [2, 14, -12], [8, 18, 40], [2, 22, -35], [9, 24, 20], [5, 29, -60], [12, 28, -5], [10, 33, -80]].map(([x, y, turn]) => (
+        <ellipse key={`${x}-${y}`} cx={x} cy={y} rx="1.2" ry="3" fill="currentColor" transform={`rotate(${turn} ${x} ${y})`} />
+      ))}
+    </svg>
+  );
 }
