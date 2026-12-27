@@ -8,6 +8,7 @@ import type { FormState } from "@/app/actions";
 import { APPROVED, CATEGORIES, OWNERSHIP, SITUATIONS, STATUSES, STEPS, rupees, type FamilyMember, type Status } from "@/lib/help";
 import { getSession, requireAdmin } from "@/lib/server/auth";
 import { db, isDuplicate } from "@/lib/server/db";
+import { readDocument } from "@/lib/server/document";
 import { emailBody, sendEmail, siteUrl } from "@/lib/server/email";
 import { accessTo, addLog, getRequest, publicCases, rememberApplicant } from "@/lib/server/help";
 import { getMember, getMemberByMembershipId } from "@/lib/server/members";
@@ -20,16 +21,6 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const whole = (value: string, min: number, max: number) => /^\d+$/.test(value) && Number(value) >= min && Number(value) <= max;
 const now = () => new Date().toISOString();
 const adminEmail = async () => (await getSettings()).admin_email || process.env.ADMIN_EMAIL || "";
-
-// JPG, PNG, WebP or PDF, recognised by the first bytes
-async function readDocument(file: File) {
-  if (file.size > 2 * 1024 * 1024) return null;
-  const data = new Uint8Array(await file.arrayBuffer());
-  const hex = Buffer.from(data.slice(0, 12)).toString("hex");
-  const type = hex.startsWith("ffd8ff") ? "image/jpeg" : hex.startsWith("89504e470d0a1a0a") ? "image/png"
-    : hex.startsWith("52494646") && hex.endsWith("57454250") ? "image/webp" : hex.startsWith("255044462d") ? "application/pdf" : null;
-  return type && { name: file.name.slice(-80), data, data_type: type };
-}
 
 async function readDocuments(data: FormData) {
   const files = data.getAll("documents").filter((f): f is File => f instanceof File && f.size > 0);

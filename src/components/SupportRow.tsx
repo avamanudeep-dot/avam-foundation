@@ -4,9 +4,9 @@ import SpecialDayCard from "@/components/SpecialDayCard";
 
 const SUPPORT_POINTS = ["Assistance for genuine cases", "Verified by our foundation team", "Home verification, if required"];
 const MERIT_ITEMS = [
-  { title: "1 Lakh+ Job Placements", desc: "Engineering graduates earning ₹1 lakh+ in government jobs are celebrated." },
-  { title: "10th Marks Excellence", desc: "High-achieving government-school students receive priority support." },
-  { title: "Other Achievements", desc: "Outstanding service and public achievements are honoured with gifts." },
+  { title: "₹1 Lakh+ Fresher Achievement", desc: "First professional job with a monthly salary of ₹1,00,000 or above.", links: [["/merit/fresher", "Apply for Recognition"]] },
+  { title: "SSC Excellence Awards 2027", desc: "Score 590 / 600 or above. Only 333 student applications.", links: [["/merit/ssc", "Register Student"], ["/merit/marksheet", "Upload Marksheet"]] },
+  { title: "Other Achievements", desc: "Outstanding service and public achievements are honoured with gifts.", links: [] },
 ];
 
 function SectionTitle({ icon: Icon, title, subtitle, tone }: { icon: typeof Heart; title: string; subtitle: string; tone: string }) {
@@ -34,7 +34,8 @@ export default function SupportRow() {
         <article className="group relative overflow-hidden rounded-[26px] border border-amber-100 bg-[linear-gradient(135deg,#fffdf4_0%,#fff_60%,#f5fff5_100%)] p-6 shadow-[0_10px_25px_rgba(56,83,68,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_35px_rgba(245,158,11,.16)]">
           <div className="absolute -right-9 -top-9 h-32 w-32 rounded-full bg-amber-100/50" />
           <SectionTitle icon={Award} title="Merit & Recognition" subtitle="Celebrating people who inspire us." tone="bg-amber-100 text-amber-500" />
-          <ul className="relative mt-5 space-y-3">{MERIT_ITEMS.map((item, index) => <li key={item.title} className="flex gap-3 rounded-xl bg-white/70 p-2.5 transition group-hover:bg-white"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-50 text-[11px] font-bold text-amber-600">0{index + 1}</span><div><p className="text-sm font-bold text-[#173c2d]">{item.title}</p><p className="mt-0.5 text-xs leading-relaxed text-slate-500">{item.desc}</p></div></li>)}</ul>
+          <ul className="relative mt-5 space-y-3">{MERIT_ITEMS.map((item, index) => <li key={item.title} className="flex gap-3 rounded-xl bg-white/70 p-2.5 transition group-hover:bg-white"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-50 text-[11px] font-bold text-amber-600">0{index + 1}</span><div><p className="text-sm font-bold text-[#173c2d]">{item.title}</p><p className="mt-0.5 text-xs leading-relaxed text-slate-500">{item.desc}</p>{item.links.length > 0 && <p className="mt-1.5 flex flex-wrap gap-2">{item.links.map(([href, label], i) => <Link key={href} href={href} className={`rounded-lg border border-[#0a6b3a] px-2.5 py-1 text-xs font-bold ${i === 0 ? "bg-[#0a6b3a] text-white" : "text-[#0a6b3a]"}`}>{label}</Link>)}</p>}</div></li>)}</ul>
+          <Link href="/merit/track" className="relative mt-3 inline-block text-xs font-semibold text-[#0a6b3a] underline">Track an application</Link>
         </article>
       </div>
     </section>

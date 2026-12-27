@@ -273,3 +273,40 @@ ALTER TABLE help_files ENABLE ROW LEVEL SECURITY;
 ALTER TABLE help_log ENABLE ROW LEVEL SECURITY;
 ALTER TABLE help_donations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE help_attempts ENABLE ROW LEVEL SECURITY;
+
+-- Merit & Recognition: fresher achievements and the SSC 2027 awards
+CREATE TABLE IF NOT EXISTS merit_applications (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  kind text NOT NULL CHECK (kind IN ('fresher','ssc')),
+  ref text NOT NULL UNIQUE,
+  access_key text NOT NULL,
+  mobile text NOT NULL,
+  mobile2 text NOT NULL DEFAULT '',
+  details jsonb NOT NULL,
+  status text NOT NULL,
+  stage integer NOT NULL,
+  method text NOT NULL DEFAULT '',
+  delivery jsonb NOT NULL DEFAULT '{}',
+  volunteer_id integer REFERENCES members(id) ON DELETE SET NULL,
+  created_at text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS merit_files (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  application_id integer NOT NULL REFERENCES merit_applications(id) ON DELETE CASCADE,
+  purpose text NOT NULL,
+  name text NOT NULL,
+  data bytea NOT NULL,
+  data_type text NOT NULL,
+  at text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS merit_log (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  application_id integer NOT NULL REFERENCES merit_applications(id) ON DELETE CASCADE,
+  actor text NOT NULL,
+  action text NOT NULL,
+  public boolean NOT NULL DEFAULT false,
+  at text NOT NULL
+);
+ALTER TABLE merit_applications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE merit_files ENABLE ROW LEVEL SECURITY;
+ALTER TABLE merit_log ENABLE ROW LEVEL SECURITY;

@@ -2,7 +2,7 @@ import { db } from "./db";
 
 export const DEFAULTS = {
   upi_id: "", account_name: "", admin_email: "", reservation_minutes: "30",
-  reminders: "on", reminder_day: "10", late_eligible: "off", lucky_draw: "off", qr: "", qr_type: "",
+  reminders: "on", reminder_day: "10", late_eligible: "off", lucky_draw: "off", qr: "", qr_type: "", ssc_marksheets: "off",
 };
 export type Settings = typeof DEFAULTS;
 
