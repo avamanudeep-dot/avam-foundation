@@ -1,4 +1,4 @@
-export const SSC_LIMIT = 333;
+export const SSC_LIMIT = 500;
 export const SSC_MIN_MARKS = 590;
 export const SALARY_MIN = 100_000;
 

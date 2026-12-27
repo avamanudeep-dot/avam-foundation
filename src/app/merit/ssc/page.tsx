@@ -17,7 +17,7 @@ export default async function SscPage() {
     <section className="mx-auto w-full max-w-2xl space-y-4 px-4 py-8">
       <div>
         <h1 className="font-display text-2xl font-bold text-[#093c2c] sm:text-3xl">SSC Excellence Awards 2027</h1>
-        <p className="mt-1 text-sm text-slate-600">Pre-register now. The student must appear for the 2027 SSC board exams and score <b className="text-brand-green">at least 590 out of 600</b>. The marksheet is uploaded after results.</p>
+        <p className="mt-1 text-sm text-slate-600"><b>Applying is mandatory:</b> only registered students are eligible for the award. The student must appear for the 2027 SSC board exams and score <b className="text-brand-green">at least 590 out of 600</b>. The marksheet is uploaded after results.</p>
       </div>
       <SscCounter count={count} />
       {count >= SSC_LIMIT ? <p className={card}>Registrations are closed. Already registered? <Link href="/merit/track" className="font-bold text-brand-green underline">Track your application</Link>.</p> : (

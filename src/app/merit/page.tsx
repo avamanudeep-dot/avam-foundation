@@ -26,7 +26,7 @@ export default async function MeritPage() {
         <article className={card}>
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-brand-green"><GraduationCap size={24} /></span>
           <h2 className="mt-3 font-display text-xl font-bold text-[#093c2c]">SSC Excellence Awards 2027</h2>
-          <p className="mt-2 text-sm text-slate-600">For students appearing for the 2027 SSC board examinations. Register before the results.</p>
+          <p className="mt-2 text-sm text-slate-600">For students appearing for the 2027 SSC board examinations. Applying before the results is mandatory.</p>
           <p className="my-3 text-center"><span className="font-display text-4xl font-bold lining-nums text-brand-green">590</span><span className="text-lg font-bold text-slate-500"> / 600</span><span className="block text-xs font-semibold text-slate-500">minimum marks</span></p>
           {count !== null && <SscCounter count={count} />}
           <div className="mt-4 flex flex-wrap gap-2"><Link href="/merit/ssc" className={primary}>Register Student</Link><Link href="/merit/marksheet" className={secondary}>Upload Marksheet</Link></div>

@@ -5,7 +5,7 @@ import SpecialDayCard from "@/components/SpecialDayCard";
 const SUPPORT_POINTS = ["Assistance for genuine cases", "Verified by our foundation team", "Home verification, if required"];
 const MERIT_ITEMS = [
   { title: "₹1 Lakh+ Fresher Achievement", desc: "First professional job with a monthly salary of ₹1,00,000 or above.", links: [["/merit/fresher", "Apply for Recognition"]] },
-  { title: "SSC Excellence Awards 2027", desc: "Score 590 / 600 or above. Only 333 student applications.", links: [["/merit/ssc", "Register Student"], ["/merit/marksheet", "Upload Marksheet"]] },
+  { title: "SSC Excellence Awards 2027", desc: "Score 590 / 600 or above. Applying is mandatory. Only 500 student applications.", links: [["/merit/ssc", "Register Student"], ["/merit/marksheet", "Upload Marksheet"]] },
   { title: "Other Achievements", desc: "Outstanding service and public achievements are honoured with gifts.", links: [] },
 ];
 
