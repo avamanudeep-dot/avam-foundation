@@ -5,7 +5,7 @@ import { db } from "./db";
 
 export type Application = {
   id: number; kind: Kind; ref: string; access_key: string; mobile: string; mobile2: string; details: Record<string, string>;
-  status: string; stage: number; method: "" | "courier" | "venue" | "home"; delivery: Record<string, string>; volunteer_id: number | null; created_at: string;
+  status: string; stage: number; method: "" | "courier" | "venue" | "home"; delivery: Record<string, string>; volunteer_id: number | null; member_id: number | null; created_at: string;
 };
 
 export async function getApplication(ref: string): Promise<Application | undefined> {
@@ -32,6 +32,7 @@ export async function accessToMerit(a: Application): Promise<"admin" | "voluntee
   const session = await getSession();
   if (session?.role === "admin") return "admin";
   if ((await cookies()).get(`merit_${a.ref}`)?.value === a.access_key) return "applicant";
+  if (session?.role === "member" && session.userId === a.member_id) return "applicant";
   if (session?.role === "member" && session.userId === a.volunteer_id) return "volunteer";
   return null;
 }

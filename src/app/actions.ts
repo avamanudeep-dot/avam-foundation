@@ -66,7 +66,7 @@ export async function register(_: FormState, data: FormData): Promise<FormState>
     throw error;
   }
   await createSession({ role: "member", userId: id }, false);
-  redirect(nextPage(data) ?? "/profile?welcome=1");
+  redirect(nextPage(data) ?? "/membership?welcome=1");
 }
 
 // Slows down password guessing: 5 wrong tries locks that number for 15 minutes.
@@ -91,7 +91,7 @@ export async function login(_: FormState, data: FormData): Promise<FormState> {
   failures.delete(mobile);
   if (ADMIN_SITE && !admin) return { message: "Only administrators can log in here." };
   await createSession({ role: admin ? "admin" : "member", userId: user.id }, data.get("remember") === "on");
-  redirect(ADMIN_SITE ? "/admin/media" : nextPage(data) ?? (admin ? "/admin" : "/profile"));
+  redirect(ADMIN_SITE ? "/admin/media" : nextPage(data) ?? (admin ? "/admin" : "/membership"));
 }
 
 export async function logout() {
@@ -110,8 +110,28 @@ export async function saveMissingDetails(_: FormState, data: FormData): Promise<
   // only fills what is still empty
   if (surname) await sql`UPDATE members SET surname = ${surname} WHERE id = ${session.userId} AND surname = ''`;
   if (dob) await sql`UPDATE members SET dob = ${dob} WHERE id = ${session.userId} AND dob = ''`;
-  revalidatePath("/profile");
+  revalidatePath("/", "layout");
   return { message: "Saved.", ok: true };
+}
+
+// The membership ID and the login mobile number are never changed here.
+export async function updateProfile(_: FormState, data: FormData): Promise<FormState> {
+  const session = await getSession();
+  if (session?.role !== "member") return { message: "Please log in again." };
+  const row = {
+    name: text(data, "name"), surname: text(data, "surname"), gothram: text(data, "gothram"), village: text(data, "village"), mandal: text(data, "mandal"),
+    district: text(data, "district"), house_no: text(data, "houseNo"), landmark: text(data, "landmark"), email: text(data, "email").toLowerCase(),
+    dob: text(data, "dob"), blood_group: text(data, "bloodGroup"), marital_status: text(data, "maritalStatus"),
+  };
+  if (Object.entries(row).some(([key, value]) => key !== "landmark" && !value)) return { message: "Please fill every box." };
+  if (Object.values(row).some((value) => value.length > 120)) return { message: "One of the entries is too long." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(row.email)) return { message: "Enter a valid email address." };
+  if (!validDob(row.dob)) return { message: "Enter your date of birth." };
+  if (!BLOOD_GROUPS.includes(row.blood_group) || !MARITAL_STATUSES.includes(row.marital_status)) return { message: "Choose your blood group and marital status." };
+  const sql = await db();
+  await sql`UPDATE members SET ${sql(row)} WHERE id = ${session.userId}`;
+  revalidatePath("/", "layout");
+  return { message: "Profile saved.", ok: true };
 }
 
 export async function updatePhoto(_: FormState, data: FormData): Promise<FormState> {
@@ -122,7 +142,7 @@ export async function updatePhoto(_: FormState, data: FormData): Promise<FormSta
   if (!picture.photo) return { message: "Choose a photo first." };
   const sql = await db();
   await sql`UPDATE members SET photo = ${picture.photo}, photo_type = ${picture.photo_type} WHERE id = ${session.userId}`;
-  revalidatePath("/profile");
+  revalidatePath("/", "layout");
   return { message: "Photo saved.", ok: true };
 }
 

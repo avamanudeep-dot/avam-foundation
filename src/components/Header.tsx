@@ -12,7 +12,7 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const [user, setUser] = useState<{ role: "member" | "admin"; label: string } | null>(null);
-  const home = user?.role === "admin" ? "/admin" : "/profile";
+  const home = user?.role === "admin" ? "/admin" : "/membership";
 
   useEffect(() => {
     fetch("/api/me", { cache: "no-store" }).then((r) => r.json()).then((d) => setUser(d.user)).catch(() => setUser(null));
@@ -99,7 +99,7 @@ export default function Header() {
             ))}
             {user ? (
               <>
-                <Link href={home} onClick={() => setOpen(false)} className="text-sm font-semibold text-brand-green">{user.role === "admin" ? "Admin Dashboard" : "My Profile"}</Link>
+                <Link href={home} onClick={() => setOpen(false)} className="text-sm font-semibold text-brand-green">{user.role === "admin" ? "Admin Dashboard" : "My Membership"}</Link>
                 <button type="button" onClick={handleLogout} className="mt-2 w-full rounded-full border border-brand-green px-5 py-2.5 text-sm font-semibold text-brand-green">Logout</button>
               </>
             ) : (

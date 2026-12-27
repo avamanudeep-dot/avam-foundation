@@ -310,3 +310,7 @@ CREATE TABLE IF NOT EXISTS merit_log (
 ALTER TABLE merit_applications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE merit_files ENABLE ROW LEVEL SECURITY;
 ALTER TABLE merit_log ENABLE ROW LEVEL SECURITY;
+
+-- links a record to the member who was logged in, for the membership dashboard
+ALTER TABLE special_donations ADD COLUMN IF NOT EXISTS member_id integer REFERENCES members(id) ON DELETE SET NULL;
+ALTER TABLE merit_applications ADD COLUMN IF NOT EXISTS member_id integer REFERENCES members(id) ON DELETE SET NULL;

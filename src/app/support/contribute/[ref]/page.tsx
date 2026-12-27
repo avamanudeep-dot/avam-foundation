@@ -5,8 +5,8 @@ import { notFound } from "next/navigation";
 import { CheckCircle2, Clock } from "lucide-react";
 import { sendContribution } from "@/app/special-actions";
 import ActionForm from "@/components/ActionForm";
-import { CopyButton, StatusCheck } from "@/components/DonateBits";
-import { card } from "@/components/MemberDetails";
+import { CopyButton, PrintButton, StatusCheck } from "@/components/DonateBits";
+import { card, formatDate } from "@/components/MemberDetails";
 import { db } from "@/lib/server/db";
 import { getSettings, paymentsReady } from "@/lib/server/settings";
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Pay — AVAM Foundation" };
 
 export default async function PayContribution({ params }: { params: Promise<{ ref: string }> }) {
   const sql = await db();
-  const [d] = await sql`SELECT ref, name, occasion, amount, status, utr, reject_reason FROM special_donations WHERE ref = ${(await params).ref}`;
+  const [d] = await sql`SELECT ref, name, occasion, amount, status, utr, reject_reason, decided_at FROM special_donations WHERE ref = ${(await params).ref}`;
   if (!d) notFound();
   const settings = await getSettings();
 
@@ -26,6 +26,8 @@ export default async function PayContribution({ params }: { params: Promise<{ re
           <CheckCircle2 size={72} className="mx-auto text-green-600" />
           <h1 className="mt-2 text-2xl font-extrabold text-green-800">Thank you!</h1>
           <p className="text-sm text-slate-600">Your ₹{d.amount} is verified. Once 10–15 donors contribute, AVAM Foundation will conduct a collective charitable activity in honour of all participating donors.</p>
+          <dl className="mt-4 text-left text-sm">{[["Donor", d.name], ["Occasion", d.occasion], ["Amount", `₹${d.amount}`], ["UTR number", d.utr], ["Reference ID", d.ref], ["Verified on", d.decided_at ? formatDate(d.decided_at) : "—"]].map(([label, value]) => <div key={label} className="flex justify-between gap-3 border-b border-slate-100 py-2"><dt className="text-slate-500">{label}</dt><dd className="break-all text-right font-semibold">{value}</dd></div>)}</dl>
+          <div className="mt-3"><PrintButton /></div>
         </div>
       ) : d.status === "pending" ? (
         <div className={card}>

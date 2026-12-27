@@ -7,7 +7,7 @@ import { after } from "next/server";
 import type { FormState } from "@/app/actions";
 import { validDob as validDate } from "@/lib/dob";
 import { OCCASIONS, SPECIAL_AMOUNT } from "@/lib/special";
-import { requireAdmin } from "@/lib/server/auth";
+import { getSession, requireAdmin } from "@/lib/server/auth";
 import { db, isDuplicate } from "@/lib/server/db";
 import { emailBody, sendEmail, siteUrl } from "@/lib/server/email";
 import { getSettings, paymentsReady } from "@/lib/server/settings";
@@ -28,9 +28,10 @@ export async function startContribution(_: FormState, data: FormData): Promise<F
   if (!paymentsReady(await getSettings())) return { message: "Online donations are not open yet. Please try again later." };
 
   const ref = `SD-${randomBytes(8).toString("hex").toUpperCase()}`;
+  const session = await getSession();
   const sql = await db();
-  await sql`INSERT INTO special_donations (ref, name, mobile, occasion, occasion_date, amount, created_at)
-    VALUES (${ref}, ${name}, ${mobile}, ${occasion}, ${date}, ${SPECIAL_AMOUNT}, ${new Date().toISOString()})`;
+  await sql`INSERT INTO special_donations (ref, name, mobile, occasion, occasion_date, amount, created_at, member_id)
+    VALUES (${ref}, ${name}, ${mobile}, ${occasion}, ${date}, ${SPECIAL_AMOUNT}, ${new Date().toISOString()}, ${session?.role === "member" ? session.userId : null})`;
   redirect(`/support/contribute/${ref}`);
 }
 

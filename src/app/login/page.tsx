@@ -10,6 +10,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const next = String((await searchParams).next ?? "");
   const session = await getSession();
   if (session?.role === "admin") redirect(ADMIN_SITE ? "/admin/media" : "/admin");
-  if (session && !ADMIN_SITE) redirect("/profile");
+  if (session && !ADMIN_SITE) redirect("/membership");
   return <AuthForm mode="login" adminOnly={ADMIN_SITE} next={next} />;
 }

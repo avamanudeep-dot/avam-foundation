@@ -109,6 +109,9 @@ export async function trackRequest(_: FormState, data: FormData): Promise<FormSt
     await sql`INSERT INTO help_attempts (ref, at) VALUES (${ref}, ${Date.now()})`;
     return { message: "No request matches that Request ID and mobile number." };
   }
+  // proving the ID and mobile number while logged in adds it to the member's dashboard
+  const session = await getSession();
+  if (session?.role === "member") await sql`UPDATE help_requests SET member_id = ${session.userId} WHERE ref = ${ref} AND member_id IS NULL`;
   await rememberApplicant(ref, request.access_key);
   redirect(`/helping-hands/request/${ref}`);
 }

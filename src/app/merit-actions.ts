@@ -7,7 +7,7 @@ import { after } from "next/server";
 import type { FormState } from "@/app/actions";
 import { validDob } from "@/lib/dob";
 import { DELIVERY_FIELDS, KINDS, METHODS, SALARY_MIN, SSC_LIMIT, SSC_MIN_MARKS, STEPS, statusName } from "@/lib/merit";
-import { requireAdmin } from "@/lib/server/auth";
+import { getSession, requireAdmin } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { readDocument } from "@/lib/server/document";
 import { emailBody, sendEmail, siteUrl } from "@/lib/server/email";
@@ -20,6 +20,7 @@ const MOBILE = /^[6-9]\d{9}$/;
 const PIN = /^[1-9]\d{5}$/;
 const now = () => new Date().toISOString();
 const newKey = () => randomBytes(24).toString("hex");
+const memberId = async () => { const session = await getSession(); return session?.role === "member" ? session.userId : null; };
 
 const picked = async (data: FormData, name: string) => {
   const file = data.get(name);
@@ -54,11 +55,12 @@ export async function applyFresher(_: FormState, data: FormData): Promise<FormSt
   const [existing] = await sql`SELECT 1 FROM merit_applications WHERE kind = 'fresher' AND mobile = ${mobile}`;
   if (existing) return { message: "An application from this mobile number already exists. Please track it instead." };
   const key = newKey();
+  const owner = await memberId();
   const ref = await sql.begin(async (tx) => {
     const [{ value }] = await tx`INSERT INTO counters (name, value) VALUES ('fresher', 1) ON CONFLICT (name) DO UPDATE SET value = counters.value + 1 RETURNING value`;
     const ref = `AVAM-FA-${String(value).padStart(4, "0")}`;
-    const [{ id }] = await tx`INSERT INTO merit_applications (kind, ref, access_key, mobile, details, status, stage, created_at)
-      VALUES ('fresher', ${ref}, ${key}, ${mobile}, ${tx.json(details)}, 'submitted', 0, ${now()}) RETURNING id`;
+    const [{ id }] = await tx`INSERT INTO merit_applications (kind, ref, access_key, mobile, details, status, stage, created_at, member_id)
+      VALUES ('fresher', ${ref}, ${key}, ${mobile}, ${tx.json(details)}, 'submitted', 0, ${now()}, ${owner}) RETURNING id`;
     await tx`INSERT INTO merit_files ${tx({ ...payslip, application_id: id, purpose: "payslip", at: now() })}`;
     await tx`INSERT INTO merit_log (application_id, actor, action, public, at) VALUES (${id}, 'Applicant', 'Application submitted', true, ${now()})`;
     return ref;
@@ -81,6 +83,7 @@ export async function registerSsc(_: FormState, data: FormData): Promise<FormSta
 
   const sql = await db();
   const key = newKey();
+  const owner = await memberId();
   const result = await sql.begin(async (tx) => {
     // one registration at a time, so there can never be more than the limit
     await tx`SELECT pg_advisory_xact_lock(hashtext('ssc-2027'))`;
@@ -92,8 +95,8 @@ export async function registerSsc(_: FormState, data: FormData): Promise<FormSta
     if (family.n >= 3) return { error: "This mobile number already has 3 registrations." };
     const [{ value }] = await tx`INSERT INTO counters (name, value) VALUES ('ssc2027', 1) ON CONFLICT (name) DO UPDATE SET value = counters.value + 1 RETURNING value`;
     const ref = `AVAM-SSC-2027-${String(value).padStart(3, "0")}`;
-    const [{ id }] = await tx`INSERT INTO merit_applications (kind, ref, access_key, mobile, mobile2, details, status, stage, created_at)
-      VALUES ('ssc', ${ref}, ${key}, ${mobile}, ${mobile2}, ${tx.json(details)}, 'awaiting', 1, ${now()}) RETURNING id`;
+    const [{ id }] = await tx`INSERT INTO merit_applications (kind, ref, access_key, mobile, mobile2, details, status, stage, created_at, member_id)
+      VALUES ('ssc', ${ref}, ${key}, ${mobile}, ${mobile2}, ${tx.json(details)}, 'awaiting', 1, ${now()}, ${owner}) RETURNING id`;
     await tx`INSERT INTO merit_log (application_id, actor, action, public, at) VALUES (${id}, 'Parent / Guardian', 'Registration successful', true, ${now()})`;
     return { ref };
   });
@@ -116,6 +119,8 @@ export async function trackMerit(_: FormState, data: FormData): Promise<FormStat
     await sql`INSERT INTO help_attempts (ref, at) VALUES (${ref}, ${Date.now()})`;
     return { message: "No application matches that ID and mobile number." };
   }
+  // proving the ID and mobile number while logged in adds it to the member's dashboard
+  await sql`UPDATE merit_applications SET member_id = ${await memberId()} WHERE id = ${found.id} AND member_id IS NULL`;
   await rememberFamily(ref, found.access_key);
   redirect(`/merit/application/${ref}`);
 }
