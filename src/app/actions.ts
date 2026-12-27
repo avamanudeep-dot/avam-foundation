@@ -14,6 +14,12 @@ import { readPhoto } from "@/lib/server/photo";
 
 export type FormState = { message: string; ok?: boolean };
 
+// only these pages may be opened after logging in
+const nextPage = (data: FormData) => {
+  const next = String(data.get("next") ?? "");
+  return /^\/(clubs\/[a-z]+|admin\/donations\/[A-Z0-9-]+)$/.test(next) ? next : null;
+};
+
 const text = (data: FormData, name: string) => String(data.get(name) ?? "").trim();
 const MOBILE = /^[6-9]\d{9}$/;
 
@@ -60,7 +66,7 @@ export async function register(_: FormState, data: FormData): Promise<FormState>
     throw error;
   }
   await createSession({ role: "member", userId: id }, false);
-  redirect("/profile?welcome=1");
+  redirect(nextPage(data) ?? "/profile?welcome=1");
 }
 
 // Slows down password guessing: 5 wrong tries locks that number for 15 minutes.
@@ -85,7 +91,7 @@ export async function login(_: FormState, data: FormData): Promise<FormState> {
   failures.delete(mobile);
   if (ADMIN_SITE && !admin) return { message: "Only administrators can log in here." };
   await createSession({ role: admin ? "admin" : "member", userId: user.id }, data.get("remember") === "on");
-  redirect(ADMIN_SITE ? "/admin/media" : admin ? "/admin" : "/profile");
+  redirect(ADMIN_SITE ? "/admin/media" : nextPage(data) ?? (admin ? "/admin" : "/profile"));
 }
 
 export async function logout() {
@@ -130,8 +136,15 @@ export async function recordPurchase(_: FormState, data: FormData): Promise<Form
   if (member.status !== "Active") return { message: "This membership is inactive. Activate it first." };
   try {
     const sql = await db();
-    await sql`INSERT INTO club_purchases (member_id, club_slug, club_name, amount, purchased_at, recorded_by)
-      VALUES (${member.id}, ${club.slug}, ${club.name}, ${club.amount}, ${new Date().toISOString()}, ${admin.userId})`;
+    const full = await sql.begin(async (tx) => {
+      await tx`SELECT pg_advisory_xact_lock(hashtext(${"club:" + club.slug}))`;
+      const [{ n }] = await tx`SELECT count(*)::int AS n FROM club_purchases WHERE club_slug = ${club.slug} AND cancelled_at IS NULL`;
+      if (n >= club.limit) return true;
+      await tx`INSERT INTO club_purchases (member_id, club_slug, club_name, amount, purchased_at, recorded_by)
+        VALUES (${member.id}, ${club.slug}, ${club.name}, ${club.amount}, ${new Date().toISOString()}, ${admin.userId})`;
+      return false;
+    });
+    if (full) return { message: `${club.name} is full (${club.limit} members).` };
   } catch (error) {
     if (isDuplicate(error)) return { message: `${member.name} already has ${club.name}.` };
     throw error;

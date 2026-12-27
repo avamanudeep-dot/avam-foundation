@@ -110,3 +110,81 @@ CREATE TABLE IF NOT EXISTS lucky_draws (
   UNIQUE (club_slug, month)
 );
 ALTER TABLE lucky_draws ENABLE ROW LEVEL SECURITY;
+
+-- club donations: one row for each member, club and month
+CREATE TABLE IF NOT EXISTS donations (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  ref text NOT NULL UNIQUE,
+  member_id integer NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  club_slug text NOT NULL,
+  club_name text NOT NULL,
+  amount integer NOT NULL,
+  month text NOT NULL,
+  status text NOT NULL CHECK (status IN ('reserved','due','pending','approved','rejected')),
+  utr text,
+  screenshot bytea,
+  screenshot_type text,
+  expires_at bigint NOT NULL DEFAULT 0,
+  created_at text NOT NULL,
+  submitted_at text,
+  decided_at text,
+  decided_by integer REFERENCES admins(id),
+  reject_reason text,
+  receipt_no text UNIQUE,
+  reminded_at text,
+  UNIQUE (member_id, club_slug, month)
+);
+-- a transaction reference can pay only once
+CREATE UNIQUE INDEX IF NOT EXISTS one_payment_per_utr ON donations (upper(utr)) WHERE status IN ('pending','approved');
+
+CREATE TABLE IF NOT EXISTS settings (key text PRIMARY KEY, value text NOT NULL);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  admin_id integer NOT NULL REFERENCES admins(id),
+  action text NOT NULL,
+  detail text NOT NULL,
+  at text NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  to_email text NOT NULL,
+  subject text NOT NULL,
+  sent boolean NOT NULL,
+  error text,
+  at text NOT NULL
+);
+
+-- winners stay private until the admin publishes them
+ALTER TABLE lucky_draws ADD COLUMN IF NOT EXISTS published boolean NOT NULL DEFAULT false;
+
+CREATE TABLE IF NOT EXISTS activities (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  draw_id integer NOT NULL UNIQUE REFERENCES lucky_draws(id) ON DELETE CASCADE,
+  title text NOT NULL,
+  description text NOT NULL,
+  location text NOT NULL,
+  budget integer NOT NULL,
+  activity_date text NOT NULL,
+  expenses text NOT NULL,
+  report text NOT NULL,
+  video_link text NOT NULL DEFAULT '',
+  status text NOT NULL DEFAULT 'Submitted' CHECK (status IN ('Submitted','Approved','Sent back')),
+  admin_note text NOT NULL DEFAULT '',
+  updated_at text NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS activity_files (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  activity_id integer NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
+  data bytea NOT NULL,
+  data_type text NOT NULL
+);
+
+ALTER TABLE donations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE audit_log ENABLE ROW LEVEL SECURITY;
+ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE activities ENABLE ROW LEVEL SECURITY;
+ALTER TABLE activity_files ENABLE ROW LEVEL SECURITY;

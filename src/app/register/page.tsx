@@ -5,8 +5,9 @@ import AuthForm from "@/components/AuthForm";
 
 export const metadata: Metadata = { title: "Sign Up — AVAM Foundation" };
 
-export default async function RegisterPage() {
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const next = String((await searchParams).next ?? "");
   const session = await getSession();
   if (session) redirect(session.role === "admin" ? "/admin" : "/profile");
-  return <AuthForm mode="register" />;
+  return <AuthForm mode="register" next={next} />;
 }

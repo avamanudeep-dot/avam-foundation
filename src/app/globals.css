@@ -33,3 +33,9 @@ body {
 .hero-leaf { position: absolute; width: 22rem; height: 22rem; border-radius: 80% 20% 80% 20%; border: 1px solid rgb(53 119 65 / 12%); opacity: .65; pointer-events: none; }
 .hero-leaf-left { left: -17rem; bottom: -15rem; background: radial-gradient(ellipse at 80% 20%, transparent 0 37%, rgb(108 163 95 / 12%) 38% 47%, transparent 48%); }
 .hero-leaf-mid { left: 45%; top: 2rem; width: 15rem; height: 15rem; transform: rotate(28deg); background: radial-gradient(ellipse at 50% 50%, rgb(119 168 104 / 12%) 0 37%, transparent 38%); }
+
+/* green tick on the payment successful screen */
+@keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+/* a printed receipt shows only the receipt */
+@media print { header, footer { display: none !important; } }

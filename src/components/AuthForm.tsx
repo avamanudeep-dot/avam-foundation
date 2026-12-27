@@ -33,7 +33,7 @@ function Input({ label, icon: Icon, prefix, end, ...props }: InputProps) {
   );
 }
 
-export default function AuthForm({ mode, adminOnly = false }: { mode: "login" | "register"; adminOnly?: boolean }) {
+export default function AuthForm({ mode, adminOnly = false, next = "" }: { mode: "login" | "register"; adminOnly?: boolean; next?: string }) {
   const isLogin = mode === "login";
   const { state, pending, onSubmit } = useServerForm(isLogin ? login : register);
   const [notice, setNotice] = useState("");
@@ -65,6 +65,7 @@ export default function AuthForm({ mode, adminOnly = false }: { mode: "login" | 
 
           <>
               <form method="post" onSubmit={(event) => { setNotice(""); onSubmit(event); }} className="mt-5 space-y-3">
+                <input type="hidden" name="next" value={next} />
                 {!isLogin && REGISTER_FIELDS.map(({ optional, ...field }) => <Input key={field.name} {...field} required={!optional} />)}
                 {!isLogin && (
                   <label className="flex items-center gap-3 rounded-xl border border-slate-300 bg-white/70 px-4 focus-within:border-brand-green focus-within:ring-2 focus-within:ring-emerald-100">
@@ -106,7 +107,7 @@ export default function AuthForm({ mode, adminOnly = false }: { mode: "login" | 
             {!adminOnly && (
               <p className="mt-4 text-center text-sm text-slate-600">
                 {isLogin ? "Don’t have an account? " : "Already have an account? "}
-                <Link href={isLogin ? "/register" : "/login"} className="font-bold text-[#0b4a22] underline">{isLogin ? "Sign Up" : "Login"}</Link>
+                <Link href={(isLogin ? "/register" : "/login") + (next ? `?next=${encodeURIComponent(next)}` : "")} className="font-bold text-[#0b4a22] underline">{isLogin ? "Sign Up" : "Login"}</Link>
               </p>
             )}
           <Lotus className="mx-auto mt-3 w-16" />

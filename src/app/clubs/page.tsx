@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ClubsBoard from "@/components/ClubsBoard";
+import { availableSlots } from "@/lib/server/donations";
 import { latestWinners } from "@/lib/server/draw";
 
 export const metadata: Metadata = { title: "Clubs — AVAM Foundation" };
@@ -8,5 +9,6 @@ export const metadata: Metadata = { title: "Clubs — AVAM Foundation" };
 export const revalidate = 60;
 
 export default async function ClubsPage() {
-  return <ClubsBoard winners={await latestWinners()} />;
+  const [winners, slots] = await Promise.all([latestWinners(), availableSlots()]);
+  return <ClubsBoard winners={winners} slots={slots} />;
 }
