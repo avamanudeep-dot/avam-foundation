@@ -16,6 +16,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <h1 className="font-display text-3xl font-bold text-[#073c2c]">Admin Dashboard</h1>
       <p className="mt-1 text-sm text-slate-500">Search a member, then open them to check details and record a club purchase.</p>
       <Link href="/admin/media" className="mt-3 inline-block rounded-xl border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green">Manage photos &amp; videos</Link>
+      <Link href="/admin/draw" className="ml-2 mt-3 inline-block rounded-xl border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green">Monthly Lucky Draw</Link>
       <form className="mt-5 flex gap-2">
         <input name="q" defaultValue={q} aria-label="Search members" placeholder="Membership ID, name, mobile or email" className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm" />
         <button className="rounded-xl bg-brand-green px-6 text-sm font-semibold text-white">Search</button>

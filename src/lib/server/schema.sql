@@ -97,3 +97,16 @@ INSERT INTO counters (name, value) VALUES ('media_seeded', 1) ON CONFLICT (name)
 -- added for the membership card; members who joined earlier have it empty
 ALTER TABLE members ADD COLUMN IF NOT EXISTS surname text NOT NULL DEFAULT '';
 ALTER TABLE members ADD COLUMN IF NOT EXISTS dob text NOT NULL DEFAULT '';
+
+-- monthly lucky draw: one winner for each club in a month
+CREATE TABLE IF NOT EXISTS lucky_draws (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  club_slug text NOT NULL,
+  club_name text NOT NULL,
+  month text NOT NULL,
+  member_id integer NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  drawn_at text NOT NULL,
+  drawn_by integer NOT NULL REFERENCES admins(id),
+  UNIQUE (club_slug, month)
+);
+ALTER TABLE lucky_draws ENABLE ROW LEVEL SECURITY;

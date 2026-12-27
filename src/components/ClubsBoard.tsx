@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, ChevronDown, Cloud, Crown, FileText, Gem, Gift, HandHeart, Info, Earth, Star, Users } from "lucide-react";
 import type { ComponentType } from "react";
 import { CLUBS, type ClubSlug } from "@/lib/clubs";
+import { monthName } from "@/lib/month";
+import type { Winner } from "@/lib/server/draw";
 
 type Icon = ComponentType<{ size?: number; className?: string }>;
 
@@ -21,7 +23,7 @@ const STEPS: { icon: Icon; bg: string; title: string; text: string }[] = [
   { icon: FileText, bg: "bg-green-700", title: "Proof Required", text: "Submit clear evidence of the activity (e.g., bills, photos, videos and a short report)." },
 ];
 
-export default function ClubsBoard() {
+export default function ClubsBoard({ winners }: { winners: Winner[] }) {
   return (
     <div className="w-full bg-[#fbfdfb] pb-6">
       <div className="relative overflow-hidden">
@@ -84,6 +86,25 @@ export default function ClubsBoard() {
             </ol>
           </aside>
         </div>
+      </section>
+
+      <section className="mx-3 mt-4 rounded-3xl bg-white p-4 shadow-[0_2px_18px_rgba(34,68,47,.07)] sm:mx-8">
+        <h2 className="flex items-center gap-2 text-xl font-bold text-[#06331f]">
+          <Gift size={22} className="text-rose-500" /> Lucky Draw Winners{winners.length > 0 && ` — ${monthName(winners[0].month)}`}
+        </h2>
+        {winners.length === 0 ? (
+          <p className="mt-1 text-sm text-slate-600">Winners are selected from the 15th to the 20th of every month and will be shown here.</p>
+        ) : (
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {winners.map((w) => (
+              <li key={w.club_slug} className={`rounded-2xl ${LOOKS[w.club_slug as ClubSlug]?.soft ?? "bg-green-100"} px-4 py-3`}>
+                <p className="text-xs font-semibold text-slate-600">{w.club_name}</p>
+                <p className="text-lg font-bold text-[#06261a]">🎉 {w.name} {w.surname}</p>
+                <p className="text-sm text-slate-700">{w.membership_id}</p>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );
