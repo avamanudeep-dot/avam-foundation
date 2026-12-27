@@ -87,9 +87,12 @@ export default function ClubsBoard({ winners, slots }: { winners: Winner[]; slot
                     </p>
                     <p className={`relative mt-1.5 flex items-center gap-2 rounded-full ${soft} px-4 py-1 text-[13px] font-bold text-slate-900`}><Users size={16} /> Registration Limit: {limit}</p>
                     {slots && <p className="relative mt-1 text-[13px] font-semibold text-slate-700">Available Slots: <span className="text-green-800">{slots[slug]}</span></p>}
-                    {slots?.[slug] === 0
-                      ? <span className="relative mt-3 flex w-full items-center justify-center rounded-lg bg-slate-300 py-1.5 text-base font-bold text-slate-600">Club Full</span>
-                      : <Link href={`/clubs/${slug}`} className="relative mt-3 flex w-full items-center justify-center gap-3 rounded-lg bg-gradient-to-b from-[#12592c] to-[#083c1d] py-1.5 text-base font-bold text-white shadow transition hover:brightness-125">Join Now <ArrowRight size={18} /></Link>}
+                    <div className="relative mt-3 flex w-full flex-wrap gap-2">
+                      {slots?.[slug] === 0
+                        ? <span className="flex flex-1 items-center justify-center whitespace-nowrap rounded-lg bg-slate-300 px-2 py-1.5 text-sm font-bold text-slate-600">Club Full</span>
+                        : <Link href={`/clubs/${slug}`} className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-b from-[#12592c] to-[#083c1d] px-2 py-1.5 text-sm font-bold text-white shadow transition hover:brightness-125">Join Now <ArrowRight size={16} /></Link>}
+                      <Link href={`/clubs/${slug}/members`} className="flex flex-1 items-center justify-center whitespace-nowrap rounded-lg border border-[#14572c] bg-white px-2 py-1.5 text-sm font-bold text-[#0b3b20] hover:bg-green-50">View Members</Link>
+                    </div>
                   </div>
                 );
               })}

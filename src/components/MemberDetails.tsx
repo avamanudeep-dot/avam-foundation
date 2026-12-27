@@ -11,7 +11,7 @@ export function MemberSummary({ member, purchases }: { member: Member; purchases
     ["Full Name", [member.name, member.surname].filter(Boolean).join(" ")], ["Date of Birth", member.dob ? formatDate(member.dob) : "—"], ["Mobile Number", member.mobile], ["Email ID", member.email],
     ["Blood Group", member.blood_group], ["Marital Status", member.marital_status], ["Membership Joining Date", formatDate(member.joined_at)],
     ["Gothram", member.gothram], ["Village", member.village], ["Mandal", member.mandal], ["District", member.district],
-    ["House No.", member.house_no], ["Nearby Landmark", member.landmark || "—"],
+    ["House No.", member.house_no], ["Nearby Landmark", member.landmark || "—"], ["Referral ID", member.referred_by || "—"],
   ];
   return (
     <div className={card}>

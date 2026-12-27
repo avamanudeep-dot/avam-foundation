@@ -17,7 +17,7 @@ export type FormState = { message: string; ok?: boolean };
 // only these pages may be opened after logging in
 const nextPage = (data: FormData) => {
   const next = String(data.get("next") ?? "");
-  return /^\/(clubs\/[a-z]+|admin\/donations\/[A-Z0-9-]+|admin\/special-days|admin\/helping-hands(\/AVAM-HH-\d+)?|helping-hands\/apply|volunteer|admin\/merit(\/AVAM-[A-Z0-9-]+)?)$/.test(next) ? next : null;
+  return /^\/(clubs\/[a-z]+(\/members)?|admin\/donations\/[A-Z0-9-]+|admin\/special-days|admin\/helping-hands(\/AVAM-HH-\d+)?|helping-hands\/apply|volunteer|admin\/merit(\/AVAM-[A-Z0-9-]+)?)$/.test(next) ? next : null;
 };
 
 const text = (data: FormData, name: string) => String(data.get(name) ?? "").trim();
@@ -41,11 +41,15 @@ export async function register(_: FormState, data: FormData): Promise<FormState>
   if (!BLOOD_GROUPS.includes(text(data, "bloodGroup"))) return { message: "Choose your blood group." };
   if (!validDob(text(data, "dob"))) return { message: "Enter your date of birth." };
   if (!MARITAL_STATUSES.includes(text(data, "maritalStatus"))) return { message: "Choose your marital status." };
-  if (password.length < 8 || password.length > 100) return { message: "The password must be 8 to 100 characters." };
+  if (password.length < 6 || password.length > 100) return { message: "The password must be 6 to 100 characters." };
   if (password !== data.get("confirm")) return { message: "The two passwords do not match." };
 
   const picture = await readPhoto(data.get("photo"));
   if ("error" in picture) return { message: picture.error! };
+
+  const referral = text(data, "referral").slice(0, 20);
+  const referrer = referral ? await getMemberByMembershipId(referral) : undefined;
+  if (referral && !referrer) return { message: "That referral ID was not found. Check it, or leave it empty." };
 
   const taken = { message: "This mobile number is already registered. Please log in." };
   const sql = await db();
@@ -59,7 +63,7 @@ export async function register(_: FormState, data: FormData): Promise<FormState>
       blood_group: text(data, "bloodGroup"), marital_status: text(data, "maritalStatus"),
       gothram: text(data, "gothram"), mandal: text(data, "mandal"), district: text(data, "district"),
       village: text(data, "village"), house_no: text(data, "houseNo"), landmark: text(data, "landmark"),
-      password_hash: hashPassword(password), ...picture,
+      referred_by: referrer?.membership_id ?? "", password_hash: hashPassword(password), ...picture,
     });
   } catch (error) {
     if (isDuplicate(error)) return taken;

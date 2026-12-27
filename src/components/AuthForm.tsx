@@ -74,12 +74,13 @@ export default function AuthForm({ mode, adminOnly = false, next = "" }: { mode:
                     <input type="date" name="dob" required min="1900-01-01" autoComplete="bday" className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none" />
                   </label>
                 )}
-                <Input name="mobile" label="Mobile Number" icon={Phone} prefix="+91" type="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" title="Enter a 10 digit mobile number" autoComplete="tel-national" />
-                <Input name="password" label="Password" icon={Lock} type={show ? "text" : "password"} minLength={8} autoComplete={isLogin ? "current-password" : "new-password"} end={eye} />
-                {!isLogin && <Input name="confirm" label="Confirm Password" icon={Lock} type={show ? "text" : "password"} minLength={8} autoComplete="new-password" />}
+                <Input name="mobile" label="Mobile Number" icon={Phone} prefix="+91" type="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" title="Enter a 10 digit mobile number" autoComplete="tel-national" maxLength={10} onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "").slice(0, 10); }} />
+                <Input name="password" label="Password" icon={Lock} type={show ? "text" : "password"} minLength={6} autoComplete={isLogin ? "current-password" : "new-password"} end={eye} />
+                {!isLogin && <Input name="confirm" label="Confirm Password" icon={Lock} type={show ? "text" : "password"} minLength={6} autoComplete="new-password" />}
 
                 {!isLogin && (
                   <>
+                    <Input name="referral" label="Referral ID (optional)" icon={IdCard} required={false} maxLength={20} />
                     <Select name="bloodGroup" label="Blood Group" options={BLOOD_GROUPS} />
                     <Select name="maritalStatus" label="Marital Status" options={MARITAL_STATUSES} />
                     <label className="block text-sm text-slate-600">
