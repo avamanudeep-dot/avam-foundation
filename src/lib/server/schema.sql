@@ -327,3 +327,16 @@ ALTER TABLE members ADD COLUMN IF NOT EXISTS fee_submitted_at text;
 ALTER TABLE members ADD COLUMN IF NOT EXISTS fee_decided_at text;
 ALTER TABLE members ADD COLUMN IF NOT EXISTS fee_decided_by integer REFERENCES admins(id);
 CREATE UNIQUE INDEX IF NOT EXISTS one_membership_payment_per_utr ON members (upper(fee_utr)) WHERE fee_status IN ('pending','approved');
+
+-- two ID sequences: a member gets a permanent ID only after joining (paid and verified, or free).
+-- Until then the ID is the placeholder 'NEW-<number>' and fee_status is 'choose', 'due', 'pending' or 'rejected'.
+ALTER TABLE members DROP CONSTRAINT IF EXISTS members_fee_status_check;
+ALTER TABLE members ADD CONSTRAINT members_fee_status_check CHECK (fee_status IN ('free','choose','due','pending','approved','rejected'));
+
+CREATE OR REPLACE FUNCTION keep_membership_id() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.membership_id IS DISTINCT FROM OLD.membership_id AND OLD.membership_id NOT LIKE 'NEW-%' THEN
+    RAISE EXCEPTION 'membership_id cannot be changed';
+  END IF;
+  RETURN NEW;
+END $$;

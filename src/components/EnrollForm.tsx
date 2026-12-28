@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { enroll } from "@/app/donation-actions";
 import ActionForm from "@/components/ActionForm";
 
-const digits = (id: string) => /^\s*AVAM\s*0*(\d+)\s*$/i.exec(id)?.[1];
+const digits = (id: string) => /^\s*AVAM[\s-]*0*(\d+)\s*$/i.exec(id)?.[1];
 
 // Only the logged in member's own details are ever sent to this page.
 export default function EnrollForm({ club, amount, membershipId, details, full }: { club: string; amount: number; membershipId: string; details: ReactNode; full: boolean }) {

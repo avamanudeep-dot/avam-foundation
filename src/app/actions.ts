@@ -56,9 +56,9 @@ export async function register(_: FormState, data: FormData): Promise<FormState>
   const [existing] = await sql`SELECT 1 FROM members WHERE mobile = ${mobile} UNION SELECT 1 FROM admins WHERE mobile = ${mobile}`;
   if (existing) return taken;
 
-  let joined: { id: number; fee: number };
+  let id: number;
   try {
-    joined = await insertMember({
+    id = await insertMember({
       name: text(data, "name"), surname: text(data, "surname"), dob: text(data, "dob"), mobile, email,
       blood_group: text(data, "bloodGroup"), marital_status: text(data, "maritalStatus"),
       gothram: text(data, "gothram"), mandal: text(data, "mandal"), district: text(data, "district"),
@@ -69,9 +69,9 @@ export async function register(_: FormState, data: FormData): Promise<FormState>
     if (isDuplicate(error)) return taken;
     throw error;
   }
-  await createSession({ role: "member", userId: joined.id }, false);
-  // a paid membership goes straight to the payment step
-  redirect(joined.fee ? "/membership" : nextPage(data) ?? "/membership?welcome=1");
+  await createSession({ role: "member", userId: id }, false);
+  // next step: choose Contribute & Join, or Join for Free
+  redirect("/membership");
 }
 
 // Slows down password guessing: 5 wrong tries locks that number for 15 minutes.

@@ -62,7 +62,7 @@ export default function AuthForm({ mode, adminOnly = false, next = "", fee }: { 
         <div className="my-1 flex items-center gap-2"><span className="h-px flex-1 bg-[#cbb161]" /><Lotus className="w-9" /><span className="h-px flex-1 bg-[#cbb161]" /></div>
         <p className="text-center font-display text-base italic text-[#3d5c2f]">Together for a Better Tomorrow</p>
         {!isLogin && <p className="mt-3 text-center text-sm font-semibold text-slate-700">Create your membership</p>}
-        {fee && <p className="mt-2 rounded-xl border border-[#cbb161] bg-[#fdf6e0] px-4 py-2 text-center text-sm text-slate-700">Membership fee: <b className="text-[#0b4a22]">{fee}</b></p>}
+        {fee && <p className="mt-2 rounded-xl border border-[#cbb161] bg-[#fdf6e0] px-4 py-2 text-center text-sm text-slate-700">Next step: <b className="text-[#0b4a22]">{fee}</b></p>}
 
           <>
               <form method="post" onSubmit={(event) => { setNotice(""); onSubmit(event); }} className="mt-5 space-y-3">
@@ -88,7 +88,7 @@ export default function AuthForm({ mode, adminOnly = false, next = "", fee }: { 
                       Profile Photo (optional, up to 2 MB)
                       <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" className="mt-1 block w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-brand-green-pale file:px-4 file:py-2 file:font-semibold file:text-brand-green" />
                     </label>
-                    <p className="text-xs text-slate-500">Your membership ID is given automatically when you sign up. Your details are seen only by you and AVAM administrators.</p>
+                    <p className="text-xs text-slate-500">Your membership ID is given when you join, in the next step. Your details are seen only by you and AVAM administrators.</p>
                   </>
                 )}
 

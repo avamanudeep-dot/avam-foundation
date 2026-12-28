@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { card, formatDate } from "@/components/MemberDetails";
+import { idText } from "@/lib/fees";
 import { requireAdmin } from "@/lib/server/auth";
 import { searchMembers } from "@/lib/server/members";
 
@@ -33,7 +34,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <tbody>
               {members.map((m) => (
                 <tr key={m.id} className="border-t border-emerald-50">
-                  <td className="py-3 pr-3"><Link href={`/admin/members/${m.membership_id}`} className="font-bold text-brand-green underline">{m.membership_id}</Link></td>
+                  <td className="py-3 pr-3"><Link href={`/admin/members/${m.membership_id}`} className="font-bold text-brand-green underline">{idText(m.membership_id)}</Link></td>
                   <td className="pr-3">{m.name}</td><td className="pr-3">{m.mobile}</td><td className="pr-3">{m.email}</td><td className="pr-3">{m.status}</td><td>{formatDate(m.joined_at)}</td>
                 </tr>
               ))}

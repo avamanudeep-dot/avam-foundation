@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { Clock } from "lucide-react";
-import { sendMembershipFee } from "@/app/membership-actions";
+import { changeOption, sendMembershipFee } from "@/app/membership-actions";
 import ActionForm from "@/components/ActionForm";
 import { CopyButton, StatusCheck } from "@/components/DonateBits";
 import { card } from "@/components/MemberDetails";
@@ -15,7 +15,7 @@ export default async function FeePayment({ member }: { member: Member }) {
   return (
     <section className="mx-auto w-full max-w-lg space-y-4 px-4 py-8 text-center">
       <h1 className="font-display text-2xl font-bold text-[#06331f]">Complete your membership</h1>
-      <p className="text-sm text-slate-600">{member.name} {member.surname} · Membership ID <b>{member.membership_id}</b></p>
+      <p className="text-sm text-slate-600">{member.name} {member.surname} · Your Membership ID is given after the payment is verified.</p>
       {member.fee_status === "pending" ? (
         <div className={card}>
           <Clock size={60} className="mx-auto text-amber-500" />
@@ -29,7 +29,7 @@ export default async function FeePayment({ member }: { member: Member }) {
         <div className={card}>
           {member.fee_status === "rejected" && <p className="mb-3 rounded-xl bg-rose-100 px-4 py-3 text-sm text-rose-900">Your last payment was not accepted: {member.fee_reason}</p>}
           <p className="text-sm font-semibold text-slate-500">Membership fee</p>
-          <p className="font-display text-4xl font-bold lining-nums text-brand-green">{feeText(member.fee)}</p>
+          <p className="text-4xl font-extrabold text-brand-green">{feeText(member.fee)}</p>
           <img src={`data:${settings.qr_type};base64,${settings.qr}`} alt="AVAM Foundation official payment QR code" className="mx-auto mt-3 w-64 max-w-full rounded-xl border border-slate-200" />
           <p className="mt-2 font-bold">{settings.account_name}</p>
           <p className="flex items-center justify-center gap-2 text-sm"><span className="break-all font-semibold">{settings.upi_id}</span><CopyButton text={settings.upi_id} /></p>
@@ -39,6 +39,7 @@ export default async function FeePayment({ member }: { member: Member }) {
           </ActionForm>
         </div>
       )}
+      {member.fee_status !== "pending" && <ActionForm action={changeOption} submit="Change option (or join free)" buttonClass="text-sm font-bold text-brand-green underline" />}
       <Link href="/profile" className="inline-block text-sm font-semibold text-brand-green underline">Edit my details</Link>
     </section>
   );

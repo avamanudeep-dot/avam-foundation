@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { User } from "lucide-react";
+import { idText } from "@/lib/fees";
 import type { Member, Purchase } from "@/lib/server/members";
 
 export const formatDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
@@ -24,7 +25,7 @@ export function MemberSummary({ member, purchases }: { member: Member; purchases
         )}
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">Membership ID</p>
-          <p className="font-display text-4xl font-bold lining-nums text-brand-green">{member.membership_id}</p>
+          <p className="font-display text-4xl font-bold lining-nums text-brand-green">{idText(member.membership_id)}</p>
           <p className={`mt-1 inline-block rounded-full px-3 py-1 text-xs font-bold ${member.status === "Active" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-700"}`}>{member.status}</p>
         </div>
       </div>

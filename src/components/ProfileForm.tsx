@@ -3,6 +3,7 @@
 import { updateProfile } from "@/app/actions";
 import { useServerForm } from "@/components/useServerForm";
 import { BLOOD_GROUPS, MARITAL_STATUSES } from "@/lib/options";
+import { idText } from "@/lib/fees";
 import type { Member } from "@/lib/server/members";
 
 const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal";
@@ -13,7 +14,7 @@ export default function ProfileForm({ member }: { member: Member }) {
   const { state, pending, onSubmit } = useServerForm(updateProfile);
   return (
     <form method="post" onSubmit={onSubmit} className="grid gap-3 text-sm font-semibold text-slate-700 sm:grid-cols-2">
-      <label>Membership ID (permanent)<input value={member.membership_id} readOnly className={locked} /></label>
+      <label>Membership ID (permanent)<input value={idText(member.membership_id)} readOnly className={locked} /></label>
       <label>Mobile number (your login)<input value={member.mobile} readOnly className={locked} /></label>
       {TEXT.map(([name, key, label]) => <label key={name}>{label}<input name={name} required maxLength={120} defaultValue={String(member[key])} className={input} /></label>)}
       <label>Nearby landmark<input name="landmark" maxLength={120} defaultValue={member.landmark} className={input} /></label>

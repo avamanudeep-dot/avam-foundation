@@ -5,7 +5,7 @@ import { cancelPurchase, setStatus } from "@/app/actions";
 import { MemberSummary, card, formatDate } from "@/components/MemberDetails";
 import MembershipCard from "@/components/MembershipCard";
 import PurchaseForm from "@/components/PurchaseForm";
-import { feeText, isActivated } from "@/lib/fees";
+import { isActivated } from "@/lib/fees";
 import { requireAdmin } from "@/lib/server/auth";
 import { getMemberByMembershipId, getPurchases } from "@/lib/server/members";
 
@@ -22,7 +22,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
       <Link href="/admin" className="text-sm font-semibold text-brand-green underline">← Back to search</Link>
       <MemberSummary member={member} purchases={purchases} />
       {isActivated(member) ? <div className="max-w-3xl"><MembershipCard member={member} /></div>
-        : <p className={card}>Membership fee {feeText(member.fee)} is not verified yet, so there is no card. <Link href="/admin/memberships" className="font-bold text-brand-green underline">Verify payments</Link></p>}
+        : <p className={card}>This person has not finished joining, so there is no card or membership ID yet. <Link href="/admin/memberships" className="font-bold text-brand-green underline">Verify payments</Link></p>}
       <form action={setStatus}>
         <input type="hidden" name="memberId" value={member.id} />
         <input type="hidden" name="status" value={member.status === "Active" ? "Inactive" : "Active"} />

@@ -1,11 +1,11 @@
-import { phaseFor } from "@/lib/fees";
+import { makeId } from "@/lib/fees";
 import { db } from "./db";
 
 export type Member = {
   id: number; membership_id: string; name: string; surname: string; dob: string; mobile: string; email: string;
   blood_group: string; marital_status: string; gothram: string; mandal: string;
   district: string; village: string; house_no: string; landmark: string;
-  referred_by: string; fee: number; fee_status: "free" | "due" | "pending" | "approved" | "rejected"; fee_utr: string | null; fee_reason: string | null; has_photo: boolean; status: "Active" | "Inactive"; joined_at: string;
+  referred_by: string; fee: number; fee_status: "free" | "choose" | "due" | "pending" | "approved" | "rejected"; fee_utr: string | null; fee_reason: string | null; has_photo: boolean; status: "Active" | "Inactive"; joined_at: string;
 };
 export type Purchase = { id: number; club_slug: string; club_name: string; amount: number; purchased_at: string; cancelled_at: string | null };
 export type NewMember = Omit<Member, "id" | "membership_id" | "has_photo" | "status" | "joined_at" | "fee" | "fee_status" | "fee_utr" | "fee_reason"> & {
@@ -15,24 +15,15 @@ export type NewMember = Omit<Member, "id" | "membership_id" | "has_photo" | "sta
 // password_hash and the photo bytes are never part of a member object
 const COLUMNS = "id, membership_id, name, surname, dob, mobile, email, blood_group, marital_status, gothram, mandal, district, village, house_no, landmark, referred_by, fee, fee_status, fee_utr, fee_reason, photo IS NOT NULL AS has_photo, status, joined_at";
 
-// the last membership number handed out; it only goes up
-export async function lastMemberNumber(): Promise<number> {
-  const sql = await db();
-  const [row] = await sql`SELECT value FROM counters WHERE name = 'member'`;
-  return row?.value ?? 0;
-}
-
-export async function insertMember(m: NewMember): Promise<{ id: number; fee: number }> {
+// Sign up saves the person only. The permanent membership ID is given when they join, in joining.ts.
+export async function insertMember(m: NewMember): Promise<number> {
   const sql = await db();
   return sql.begin(async (tx) => {
-    // the row lock makes simultaneous sign ups wait their turn; a failed insert rolls the number back
+    // the row lock makes simultaneous sign ups wait their turn
     const [{ value }] = await tx`INSERT INTO counters (name, value) VALUES ('member', 1)
       ON CONFLICT (name) DO UPDATE SET value = counters.value + 1 RETURNING value`;
-    // the fee follows the number given, so two people can never both get the last cheaper or dearer place
-    const { fee } = phaseFor(value);
-    // AVAM01, AVAM02 ... AVAM99, AVAM100
-    await tx`INSERT INTO members ${tx({ ...m, id: value, membership_id: `AVAM${String(value).padStart(2, "0")}`, joined_at: new Date().toISOString(), fee, fee_status: fee ? "due" : "free", status: fee ? "Inactive" : "Active" })}`;
-    return { id: value as number, fee };
+    await tx`INSERT INTO members ${tx({ ...m, id: value, membership_id: `NEW-${value}`, joined_at: new Date().toISOString(), fee: 0, fee_status: "choose", status: "Inactive" })}`;
+    return value as number;
   });
 }
 
@@ -43,9 +34,15 @@ export async function getMember(id: number): Promise<Member | undefined> {
 }
 
 export async function getMemberByMembershipId(membershipId: string) {
-  // accepts avam2, AVAM02 or AVAM002
-  const match = /^\s*AVAM\s*0*(\d{1,9})\s*$/i.exec(membershipId);
-  return match ? getMember(Number(match[1])) : undefined;
+  const typed = membershipId.replace(/\s/g, "").toUpperCase();
+  // AVAM-00007 (or 00007 digits) is the new numbering; AVAM7 or AVAM07 is an older member
+  const number = /^AVAM(-?)(\d{1,9})$/.exec(typed);
+  const id = !number ? (/^NEW-\d+$/.test(typed) ? typed : null)
+    : number[1] || number[2].length >= 5 ? makeId(Number(number[2])) : `AVAM${String(Number(number[2])).padStart(2, "0")}`;
+  if (!id) return undefined;
+  const sql = await db();
+  const [member] = await sql<Member[]>`SELECT ${sql.unsafe(COLUMNS)} FROM members WHERE membership_id = ${id}`;
+  return member;
 }
 
 export async function searchMembers(query: string): Promise<Member[]> {

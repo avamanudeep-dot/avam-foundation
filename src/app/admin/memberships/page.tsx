@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 import { verifyMembershipFee } from "@/app/membership-actions";
 import ActionForm from "@/components/ActionForm";
 import { card, formatDate } from "@/components/MemberDetails";
-import { feeText, phaseFor } from "@/lib/fees";
+import { feeText, idText } from "@/lib/fees";
 import { getSession } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
-import { lastMemberNumber } from "@/lib/server/members";
+import { offer } from "@/lib/server/joining";
 
 export const metadata: Metadata = { title: "Memberships Admin — AVAM Foundation" };
 
@@ -16,21 +16,22 @@ type Row = { id: number; membership_id: string; name: string; surname: string; m
 export default async function MembershipsAdmin() {
   if ((await getSession())?.role !== "admin") redirect("/login");
   const sql = await db();
-  const [[stats], rows, joined] = await Promise.all([
-    sql<{ total: number; active: number; unpaid: number; waiting: number; collected: number }[]>`SELECT count(*)::int AS total,
-      count(*) FILTER (WHERE status = 'Active')::int AS active,
-      count(*) FILTER (WHERE fee_status IN ('due','rejected'))::int AS unpaid,
+  const [[stats], rows, next] = await Promise.all([
+    sql<{ total: number; contributing: number; free: number; unfinished: number; waiting: number; collected: number }[]>`SELECT
+      count(*) FILTER (WHERE fee_status IN ('free','approved'))::int AS total,
+      count(*) FILTER (WHERE fee_status = 'approved')::int AS contributing,
+      count(*) FILTER (WHERE fee_status = 'free')::int AS free,
+      count(*) FILTER (WHERE fee_status IN ('choose','due','rejected'))::int AS unfinished,
       count(*) FILTER (WHERE fee_status = 'pending')::int AS waiting,
       coalesce(sum(fee) FILTER (WHERE fee_status = 'approved'), 0)::int AS collected FROM members`,
     sql<Row[]>`SELECT id, membership_id, name, surname, mobile, fee, fee_status, fee_utr, fee_submitted_at, joined_at FROM members WHERE fee_status <> 'free' ORDER BY fee_status = 'pending' DESC, id DESC`,
-    lastMemberNumber(),
+    offer(),
   ]);
-  const phase = phaseFor(joined + 1);
   const boxes: [string, string][] = [
-    ["Total registered members", String(stats.total)], ["Active members", String(stats.active)],
-    ["Payments to verify", String(stats.waiting)], ["Not yet paid", String(stats.unpaid)],
-    ["Current phase", `${phase.name} · ${feeText(phase.fee)}`], ["Slots left in phase", phase.to === Infinity ? "Unlimited" : (phase.to - joined).toLocaleString("en-IN")],
-    ["Verified membership fees", `₹${stats.collected.toLocaleString("en-IN")}`],
+    ["Total members", String(stats.total)], ["Contributing members", String(stats.contributing)], ["Free members", String(stats.free)],
+    ["Payments to verify", String(stats.waiting)], ["Signed up, not finished", String(stats.unfinished)],
+    ["Contributing places left", (next.leftA + next.leftB).toLocaleString("en-IN")], ["Current contribution", next.fee ? feeText(next.fee) : "Closed"],
+    ["Verified contributions", `₹${stats.collected.toLocaleString("en-IN")}`],
   ];
   const waiting = rows.filter((r) => r.fee_status === "pending");
 
@@ -44,7 +45,7 @@ export default async function MembershipsAdmin() {
       {waiting.length === 0 && <p className={`${card} text-sm text-slate-500`}>Nothing is waiting.</p>}
       {waiting.map((r) => (
         <div key={r.id} className={`${card} space-y-3`}>
-          <p className="text-sm"><Link href={`/admin/members/${r.membership_id}`} className="font-bold text-brand-green underline">{r.membership_id}</Link> · {r.name} {r.surname} · {r.mobile}</p>
+          <p className="text-sm"><Link href={`/admin/members/${r.membership_id}`} className="font-bold text-brand-green underline">{idText(r.membership_id)}</Link> · {r.name} {r.surname} · {r.mobile}</p>
           <p className="text-sm">Amount <b>{feeText(r.fee)}</b> · UTR <b className="break-all">{r.fee_utr}</b> · {r.fee_submitted_at && formatDate(r.fee_submitted_at)}</p>
           <div className="grid gap-3 md:grid-cols-2">
             <ActionForm action={verifyMembershipFee} submit="Approve Payment" className="space-y-2">
@@ -60,15 +61,15 @@ export default async function MembershipsAdmin() {
       ))}
 
       <div className={`${card} overflow-x-auto`}>
-        <h2 className="mb-2 font-bold text-[#093c2c]">All paid-phase members</h2>
+        <h2 className="mb-2 font-bold text-[#093c2c]">Contributing members and unfinished sign-ups</h2>
         {rows.length === 0 ? <p className="text-sm text-slate-500">No one yet.</p> : (
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead className="text-xs text-slate-400"><tr>{["Membership ID", "Name", "Fee", "Payment", "Joined"].map((h) => <th key={h} className="pb-2 pr-3 font-medium">{h}</th>)}</tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id} className="border-t border-emerald-50">
-                <td className="py-2 pr-3"><Link href={`/admin/members/${r.membership_id}`} className="font-bold text-brand-green underline">{r.membership_id}</Link></td>
+                <td className="py-2 pr-3"><Link href={`/admin/members/${r.membership_id}`} className="font-bold text-brand-green underline">{idText(r.membership_id)}</Link></td>
                 <td className="pr-3">{r.name} {r.surname}</td><td className="pr-3">{feeText(r.fee)}</td>
-                <td className="pr-3">{{ due: "Not paid", pending: "Waiting", approved: "Verified", rejected: "Rejected" }[r.fee_status]}</td><td>{formatDate(r.joined_at)}</td>
+                <td className="pr-3">{{ choose: "Not chosen", due: "Not paid", pending: "Waiting", approved: "Verified", rejected: "Rejected" }[r.fee_status]}</td><td>{formatDate(r.joined_at)}</td>
               </tr>
             ))}</tbody>
           </table>
