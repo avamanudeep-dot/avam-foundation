@@ -1,7 +1,7 @@
-// Contributing members: AVAM-00001 to 00100 pay ₹1,000, AVAM-00101 to 09999 pay ₹365.
+// Contributing members: AVAM-00001 to 00100 pay ₹1,000, AVAM-00101 to 00999 pay ₹365.
 // Free members are numbered separately from AVAM-10001.
 export const PRICE_A = 1000, PRICE_B = 365;
-export const LAST_A = 100, LAST_B = 9999, FIRST_FREE = 10001;
+export const LAST_A = 100, LAST_B = 999, FIRST_FREE = 10001;
 
 export const makeId = (n: number) => `AVAM-${String(n).padStart(5, "0")}`;
 export const feeText = (fee: number) => (fee ? `₹${fee.toLocaleString("en-IN")}` : "Free");

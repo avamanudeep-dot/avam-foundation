@@ -7,22 +7,19 @@ export const lockJoining = (tx: TransactionSql) => tx`SELECT pg_advisory_xact_lo
 
 // Places used in each price band: numbers already given, plus payments waiting to be verified.
 async function used(sql: TransactionSql) {
-  const [row] = await sql<{ a: number; b: number; done: number }[]>`SELECT
-    coalesce((SELECT value FROM counters WHERE name = 'contrib_a'), 0)::int AS done,
+  const [row] = await sql<{ a: number; b: number }[]>`SELECT
     (coalesce((SELECT value FROM counters WHERE name = 'contrib_a'), 0) + (SELECT count(*) FROM members WHERE fee_status = 'pending' AND fee = ${PRICE_A}))::int AS a,
     (coalesce((SELECT value FROM counters WHERE name = 'contrib_b'), ${LAST_A}) - ${LAST_A} + (SELECT count(*) FROM members WHERE fee_status = 'pending' AND fee = ${PRICE_B}))::int AS b`;
   return row;
 }
 
-export type Offer = { fee: number | null; leftA: number; leftB: number; checking: boolean };
+// both contributions are open together; each has its own places
+export type Offer = { leftA: number; leftB: number };
+export const leftFor = (offer: Offer, fee: number) => (fee === PRICE_A ? offer.leftA : fee === PRICE_B ? offer.leftB : 0);
 
-// the contribution asked of the next person, or null when every contributing place is taken
 export async function offer(tx?: TransactionSql): Promise<Offer> {
-  const { a, b, done } = tx ? await used(tx) : await (await db()).begin(used);
-  const leftA = Math.max(0, LAST_A - a), leftB = Math.max(0, LAST_B - LAST_A - b);
-  // ₹365 opens only when the first 100 are verified; until then a full first band means waiting
-  const open = done >= LAST_A;
-  return { fee: leftA ? PRICE_A : leftB && open ? PRICE_B : null, leftA, leftB, checking: !leftA && !open };
+  const { a, b } = tx ? await used(tx) : await (await db()).begin(used);
+  return { leftA: Math.max(0, LAST_A - a), leftB: Math.max(0, LAST_B - LAST_A - b) };
 }
 
 // the next number of one sequence; the counter only goes up

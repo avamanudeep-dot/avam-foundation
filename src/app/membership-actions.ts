@@ -7,8 +7,8 @@ import type { FormState } from "@/app/actions";
 import { getSession, requireAdmin } from "@/lib/server/auth";
 import { db, isDuplicate } from "@/lib/server/db";
 import { emailBody, sendEmail, siteUrl } from "@/lib/server/email";
-import { LAST_A, LAST_B, PRICE_A } from "@/lib/fees";
-import { lockJoining, nextId, offer } from "@/lib/server/joining";
+import { LAST_A, LAST_B, PRICE_A, PRICE_B } from "@/lib/fees";
+import { leftFor, lockJoining, nextId, offer } from "@/lib/server/joining";
 import { getSettings, paymentsReady } from "@/lib/server/settings";
 import { utrTaken } from "@/lib/server/utr";
 
@@ -36,11 +36,12 @@ export async function joinFree(): Promise<FormState> {
   redirect("/membership?welcome=1");
 }
 
-export async function chooseContribute(): Promise<FormState> {
+export async function chooseContribute(_: FormState, data: FormData): Promise<FormState> {
   const session = await getSession();
   if (session?.role !== "member") return { message: "Please log in again." };
-  const { fee } = await offer();
-  if (fee === null) return { message: "No contributing place is open right now. Please join free, or try again later." };
+  // only the two real amounts can be chosen
+  const fee = Number(data.get("fee")) === PRICE_A ? PRICE_A : PRICE_B;
+  if (!leftFor(await offer(), fee)) return { message: "Those places are filled. Please choose another option." };
   const sql = await db();
   await sql`UPDATE members SET fee = ${fee}, fee_status = 'due' WHERE id = ${session.userId} AND fee_status IN ('choose','due')`;
   revalidatePath("/membership");
@@ -71,21 +72,14 @@ export async function sendMembershipFee(_: FormState, data: FormData): Promise<F
       await lockJoining(tx);
       const [mine] = await tx`SELECT fee FROM members WHERE id = ${session.userId} AND fee_status IN ('due','rejected')`;
       if (!mine) return undefined;
-      // the price may have moved on since they opened the page
-      const current = (await offer(tx)).fee;
-      if (current === null) return "full" as const;
-      if (mine.fee === PRICE_A && current !== PRICE_A) {
-        await tx`UPDATE members SET fee = ${current} WHERE id = ${session.userId}`;
-        return "moved" as const;
-      }
+      if (!leftFor(await offer(tx), mine.fee)) return "full" as const;
       if (await utrTaken(tx, utr)) return "used" as const;
       const [found] = await tx`UPDATE members SET fee_status = 'pending', fee_utr = ${utr}, fee_reason = NULL, fee_submitted_at = ${now()}
         WHERE id = ${session.userId} AND fee_status IN ('due','rejected') RETURNING name, surname, mobile, fee`;
       return found;
     });
     if (result === "used") return used;
-    if (result === "full") return { message: "No contributing place is open right now. Please join free, or contact AVAM Foundation if you already paid." };
-    if (result === "moved") { revalidatePath("/membership"); return { message: "The ₹1,000 places have just filled. The contribution is now lower. If you already paid ₹1,000, please contact AVAM Foundation." }; }
+    if (result === "full") return { message: "Those places are filled. Choose another option, or contact AVAM Foundation if you already paid." };
     row = result;
   } catch (error) {
     if (isDuplicate(error)) return used;

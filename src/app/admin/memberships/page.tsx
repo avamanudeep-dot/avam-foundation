@@ -30,7 +30,7 @@ export default async function MembershipsAdmin() {
   const boxes: [string, string][] = [
     ["Total members", String(stats.total)], ["Contributing members", String(stats.contributing)], ["Free members", String(stats.free)],
     ["Payments to verify", String(stats.waiting)], ["Signed up, not finished", String(stats.unfinished)],
-    ["Contributing places left", (next.leftA + next.leftB).toLocaleString("en-IN")], ["Current contribution", next.fee ? feeText(next.fee) : "Closed"],
+    ["Contributing places left", (next.leftA + next.leftB).toLocaleString("en-IN")], ["Places left: ₹1,000 / ₹365", `${next.leftA} / ${next.leftB}`],
     ["Verified contributions", `₹${stats.collected.toLocaleString("en-IN")}`],
   ];
   const waiting = rows.filter((r) => r.fee_status === "pending");
