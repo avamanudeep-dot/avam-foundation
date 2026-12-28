@@ -12,7 +12,8 @@ export async function openDatabase() {
   // connections in all, so the transaction pooler (6543) is used instead, even if 5432 was pasted.
   const address = url.replace(/(\.pooler\.supabase\.com):5432\//, "$1:6543/");
   // prepare: false is required by Supabase's transaction pooler; idle connections are closed
-  const sql = postgres(address, { ssl: local ? false : "require", prepare: false, max: 5, idle_timeout: 20, connect_timeout: 15, onnotice: () => {} });
+  // max_pipeline: 1 sends one query at a time on a connection; with more, that pooler freezes
+  const sql = postgres(address, { ssl: local ? false : "require", prepare: false, max_pipeline: 1, max: 5, idle_timeout: 20, connect_timeout: 15, onnotice: () => {} });
   const schema = readFileSync(path.join(process.cwd(), "src", "lib", "server", "schema.sql"), "utf8");
   const version = createHash("sha256").update(schema).digest("hex");
   try {
