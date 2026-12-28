@@ -39,3 +39,29 @@ body {
 
 /* a printed receipt shows only the receipt */
 @media print { header, footer { display: none !important; } }
+
+/* Button animation: lifts on hover, presses in on click, and the arrow slides forward.
+   Covers real buttons and links styled as buttons. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, a[class*="rounded-"][class*="py-"]):not(:disabled) {
+    transition: translate 0.18s ease, scale 0.12s ease, box-shadow 0.18s ease, filter 0.18s ease,
+      color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+  :is(button, a[class*="rounded-"][class*="py-"]) svg {
+    transition: translate 0.18s ease;
+  }
+  @media (hover: hover) {
+    :is(button, a[class*="rounded-"][class*="py-"]):not(:disabled):hover {
+      translate: 0 -2px;
+      box-shadow: 0 8px 18px rgb(16 72 40 / 0.22);
+      filter: brightness(1.06);
+    }
+    :is(button, a[class*="rounded-"][class*="py-"]):not(:disabled):hover > svg:last-child:not(:first-child) {
+      translate: 4px 0;
+    }
+  }
+  :is(button, a[class*="rounded-"][class*="py-"]):not(:disabled):active {
+    scale: 0.96;
+    translate: 0 0;
+  }
+}
