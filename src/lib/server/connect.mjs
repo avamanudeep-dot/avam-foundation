@@ -8,8 +8,11 @@ export async function openDatabase() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is empty. Paste your Supabase connection string into .env.");
   const local = ["localhost", "127.0.0.1"].includes(new URL(url).hostname);
-  // prepare: false is required by Supabase's transaction pooler
-  const sql = postgres(url, { ssl: local ? false : "require", prepare: false, max: 5, connect_timeout: 15, onnotice: () => {} });
+  // Vercel runs many copies of the website. Supabase's session pooler (port 5432) allows only 15
+  // connections in all, so the transaction pooler (6543) is used instead, even if 5432 was pasted.
+  const address = url.replace(/(\.pooler\.supabase\.com):5432\//, "$1:6543/");
+  // prepare: false is required by Supabase's transaction pooler; idle connections are closed
+  const sql = postgres(address, { ssl: local ? false : "require", prepare: false, max: 5, idle_timeout: 20, connect_timeout: 15, onnotice: () => {} });
   const schema = readFileSync(path.join(process.cwd(), "src", "lib", "server", "schema.sql"), "utf8");
   const version = createHash("sha256").update(schema).digest("hex");
   try {
