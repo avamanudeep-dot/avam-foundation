@@ -10,7 +10,7 @@ export default async function Gallery({ all = false }: { all?: boolean }) {
   const photos = media.filter((item) => item.kind === "photo").slice(0, all ? undefined : 4);
   const videos = all ? media.filter((item) => item.youtube_id) : [];
   return (
-    <section id="work" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <section id="work" className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-green-pale text-brand-green">

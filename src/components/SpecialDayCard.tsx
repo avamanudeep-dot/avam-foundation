@@ -6,7 +6,7 @@ import { CONTACT_PHONE, SPECIAL_AMOUNT, WHATSAPP_URL } from "@/lib/special";
 
 export default function SpecialDayCard() {
   return (
-    <article className="relative flex flex-col overflow-hidden rounded-[26px] border border-emerald-100 bg-[linear-gradient(135deg,#f3faf5_0%,#fff_55%,#fbf8ee_100%)] p-6 shadow-[0_10px_25px_rgba(56,83,68,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_35px_rgba(10,107,58,.14)]">
+    <article className="relative flex flex-col overflow-hidden rounded-2xl border border-emerald-100 bg-[linear-gradient(135deg,#f3faf5_0%,#fff_55%,#fbf8ee_100%)] p-6 shadow-[0_10px_25px_rgba(56,83,68,.08)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_18px_35px_rgba(10,107,58,.14)]">
       <div className="absolute -right-9 -top-9 h-32 w-32 rounded-full bg-emerald-100/60" />
       <div className="relative flex items-center gap-3">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-[#0a6b3a] shadow-sm"><Gift size={22} /></span>

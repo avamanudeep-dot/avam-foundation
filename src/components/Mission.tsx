@@ -9,7 +9,7 @@ const POINTS = [
 
 export default function Mission() {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <section className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-6 rounded-2xl border border-emerald-100 bg-[#f1f8ef] px-5 py-5 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-start gap-3 lg:max-w-[420px]">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#14723e] text-white"><Star size={19} /></span>

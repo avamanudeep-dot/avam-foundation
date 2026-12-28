@@ -352,3 +352,6 @@ ALTER TABLE members ADD COLUMN IF NOT EXISTS fee_proof bytea;
 ALTER TABLE members ADD COLUMN IF NOT EXISTS fee_proof_type text;
 ALTER TABLE members ADD COLUMN IF NOT EXISTS fee_number integer;
 UPDATE members SET fee_number = wanted_no WHERE fee_number IS NULL AND fee_status = 'pending';
+
+-- PIN code; members who joined earlier have it empty
+ALTER TABLE members ADD COLUMN IF NOT EXISTS pincode text NOT NULL DEFAULT '';

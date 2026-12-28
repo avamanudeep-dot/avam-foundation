@@ -58,7 +58,7 @@ export default async function Dashboard({ member, welcome }: { member: Member; w
   const total = history.filter((d) => d.status === "approved").reduce((n, d) => n + d.amount, 0);
   const info = [
     ["Membership ID", member.membership_id], ["Member since", formatDate(member.joined_at)], ["Mobile", member.mobile], ["Email", member.email],
-    ["Blood group", member.blood_group], ["Address", [member.house_no, member.village, member.mandal, member.district].filter(Boolean).join(", ")],
+    ["Blood group", member.blood_group], ["Address", [member.house_no, member.village, member.mandal, member.district, member.pincode].filter(Boolean).join(", ")],
   ];
 
   return (

@@ -2,8 +2,8 @@ import { ArrowRight, Gift } from "lucide-react";
 
 export default function Contest() {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <div className="flex flex-col items-start justify-between gap-4 rounded-3xl bg-rose-50 p-6 sm:flex-row sm:items-center sm:p-8">
+    <section className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+      <div className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-rose-50 p-6 sm:flex-row sm:items-center sm:p-8">
         <div className="flex items-center gap-4">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-rose-500 text-white">
             <Gift size={20} />

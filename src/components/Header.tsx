@@ -12,11 +12,19 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const [user, setUser] = useState<{ role: "member" | "admin"; label: string } | null>(null);
+  const [scrolled, setScrolled] = useState(false);
   const home = user?.role === "admin" ? "/admin" : "/membership";
 
   useEffect(() => {
     fetch("/api/me", { cache: "no-store" }).then((r) => r.json()).then((d) => setUser(d.user)).catch(() => setUser(null));
   }, [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   async function handleLogout() {
     window.dispatchEvent(new Event("avam:logout"));
@@ -26,7 +34,7 @@ export default function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-black/5 bg-white/90 backdrop-blur">
+    <header className={`sticky top-0 z-50 border-b border-black/5 bg-white/90 backdrop-blur transition-shadow duration-200 ${scrolled ? "shadow-md" : ""}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-3">
           <Image src="/images/logo.png" alt="AVAM Foundation logo" width={44} height={44} />

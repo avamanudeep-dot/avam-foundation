@@ -16,10 +16,10 @@ const FIELDS = [
 
 export default function Membership() {
   return (
-    <section id="membership" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <section id="membership" className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
       <CardSlot>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-[26px] border border-emerald-100 bg-white p-6 shadow-[0_10px_25px_rgba(37,84,55,.08)] sm:p-8">
+        <div className="rounded-2xl border border-emerald-100 bg-white p-6 shadow-[0_10px_25px_rgba(37,84,55,.08)] sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-3">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-green text-white shadow-sm">
@@ -58,7 +58,7 @@ export default function Membership() {
           </Link>
         </div>
 
-        <div className="relative flex items-center justify-center overflow-hidden rounded-[26px] border border-emerald-50 bg-[linear-gradient(135deg,#edf6ea_0%,#fff_65%)] p-6 sm:p-10">
+        <div className="relative flex items-center justify-center overflow-hidden rounded-2xl border border-emerald-50 bg-[linear-gradient(135deg,#edf6ea_0%,#fff_65%)] p-6 sm:p-10">
           <div className="absolute -left-16 -top-16 h-40 w-40 rounded-full border-[20px] border-emerald-100/70" />
           <SampleCard />
         </div>

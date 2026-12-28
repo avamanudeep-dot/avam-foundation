@@ -1,3 +1,4 @@
+import ClubProgress from "@/components/ClubProgress";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Cloud, Crown, FileText, Gem, Gift, Handshake, Info, Leaf, Sprout, Star, Users } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
@@ -87,6 +88,7 @@ export default function ClubsBoard({ winners, slots }: { winners: Winner[]; slot
                     </p>
                     <p className={`relative mt-1.5 flex items-center gap-2 rounded-full ${soft} px-4 py-1 text-[13px] font-bold text-slate-900`}><Users size={16} /> Registration Limit: {limit}</p>
                     {slots && <p className="relative mt-1 text-[13px] font-semibold text-slate-700">Available Slots: <span className="text-green-800">{slots[slug]}</span></p>}
+                    {slots && <ClubProgress taken={limit - slots[slug]} limit={limit} name={name} />}
                     <div className="relative mt-3 flex w-full flex-wrap gap-2">
                       {slots?.[slug] === 0
                         ? <span className="flex flex-1 items-center justify-center whitespace-nowrap rounded-lg bg-slate-300 px-2 py-1.5 text-sm font-bold text-slate-600">Club Full</span>

@@ -14,6 +14,7 @@ const REGISTER_FIELDS = [
   { name: "gothram", label: "Gothram", icon: IdCard },
   { name: "place", label: "Village, Mandal (with a comma)", icon: MapPin, pattern: ".*\\S.*,.*\\S.*", title: "Write the village, then a comma, then the mandal" },
   { name: "district", label: "District", icon: MapPin },
+  { name: "pincode", label: "Pincode", icon: MapPin, inputMode: "numeric" as const, pattern: "[1-9][0-9]{5}", maxLength: 6, title: "Enter your 6 digit pincode", autoComplete: "postal-code" },
   { name: "houseNo", label: "House No.", icon: Home },
   { name: "landmark", label: "Nearby Landmark (optional)", icon: Landmark, optional: true },
 ];

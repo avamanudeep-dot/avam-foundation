@@ -22,6 +22,7 @@ const nextPage = (data: FormData) => {
 
 const text = (data: FormData, name: string) => String(data.get(name) ?? "").trim();
 const MOBILE = /^[6-9]\d{9}$/;
+const PINCODE = /^[1-9]\d{5}$/;
 
 const NOT_CONNECTED = { message: "The database is not connected yet. Please try later." };
 
@@ -49,6 +50,7 @@ export async function register(_: FormState, data: FormData): Promise<FormState>
   const email = text(data, "email").toLowerCase();
   const password = String(data.get("password") ?? "");
   if (!MOBILE.test(mobile)) return { message: "Enter a valid 10 digit mobile number." };
+  if (!PINCODE.test(text(data, "pincode"))) return { message: "Enter your 6 digit pincode." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { message: "Enter a valid email address." };
   if (!BLOOD_GROUPS.includes(text(data, "bloodGroup"))) return { message: "Choose your blood group." };
   if (!validDob(text(data, "dob"))) return { message: "Enter your date of birth." };
@@ -74,7 +76,7 @@ export async function register(_: FormState, data: FormData): Promise<FormState>
       name: text(data, "name"), surname: "", dob: text(data, "dob"), mobile, email,
       blood_group: text(data, "bloodGroup"), marital_status: text(data, "maritalStatus"),
       gothram: text(data, "gothram"), mandal, district: text(data, "district"),
-      village, house_no: text(data, "houseNo"), landmark: text(data, "landmark"),
+      village, house_no: text(data, "houseNo"), landmark: text(data, "landmark"), pincode: text(data, "pincode"),
       referred_by: referrer?.membership_id ?? "", password_hash: hashPassword(password), ...picture,
     });
   } catch (error) {
@@ -137,12 +139,13 @@ export async function updateProfile(_: FormState, data: FormData): Promise<FormS
   if (session?.role !== "member") return { message: "Please log in again." };
   const row = {
     name: text(data, "name"), surname: text(data, "surname"), gothram: text(data, "gothram"), village: text(data, "village"), mandal: text(data, "mandal"),
-    district: text(data, "district"), house_no: text(data, "houseNo"), landmark: text(data, "landmark"), email: text(data, "email").toLowerCase(),
+    district: text(data, "district"), house_no: text(data, "houseNo"), landmark: text(data, "landmark"), pincode: text(data, "pincode"), email: text(data, "email").toLowerCase(),
     dob: text(data, "dob"), blood_group: text(data, "bloodGroup"), marital_status: text(data, "maritalStatus"),
   };
   if (Object.entries(row).some(([key, value]) => key !== "landmark" && key !== "surname" && !value)) return { message: "Please fill every box." };
   if (Object.values(row).some((value) => value.length > 120)) return { message: "One of the entries is too long." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(row.email)) return { message: "Enter a valid email address." };
+  if (!PINCODE.test(row.pincode)) return { message: "Enter your 6 digit pincode." };
   if (!validDob(row.dob)) return { message: "Enter your date of birth." };
   if (!BLOOD_GROUPS.includes(row.blood_group) || !MARITAL_STATUSES.includes(row.marital_status)) return { message: "Choose your blood group and marital status." };
   const sql = await db();

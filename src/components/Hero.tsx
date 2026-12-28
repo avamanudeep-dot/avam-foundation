@@ -29,8 +29,8 @@ export default function Hero() {
         </div>
         <div className="relative mx-auto hidden h-full min-h-[430px] w-full max-w-none overflow-visible lg:block">
           <div className="absolute left-[-58px] top-[62px] z-10 -rotate-6 font-display text-[22px] italic leading-[.9] text-[#073d49]">Small<br />Support<br />Big Change</div>
-          <div className="absolute inset-y-0 right-[-90px] w-[660px] overflow-hidden rounded-bl-[46%]"><Image src="/images/hero-girl-generated.png" alt="A smiling child supported by AVAM Foundation" fill sizes="660px" className="object-cover object-[74%_center]" priority /></div>
-          <div className="absolute bottom-5 right-0 z-10 xl:right-[-28px] max-w-[205px] -rotate-[16deg] bg-[#e6f2df]/95 px-7 py-5 text-[12px] font-medium leading-relaxed text-[#063d31] shadow-sm">&ldquo;A stronger society is built by compassionate people.&rdquo;<span className="mt-1 block text-[11px] font-semibold text-brand-green">— AVAM Foundation</span></div>
+          <div className="absolute inset-y-0 left-[-68px] right-[calc(-2rem-max(0px,(100vw-80rem)/2))] overflow-hidden rounded-bl-[46%]"><Image src="/images/hero-girl-generated.png" alt="A smiling child supported by AVAM Foundation" fill sizes="(min-width: 1280px) 50vw, 660px" className="object-cover object-[74%_center]" priority /></div>
+          <div className="absolute bottom-5 right-0 z-10 max-w-[205px] -rotate-[16deg] bg-[#e6f2df]/95 px-7 py-5 text-[12px] font-medium leading-relaxed text-[#063d31] shadow-sm">&ldquo;A stronger society is built by compassionate people.&rdquo;<span className="mt-1 block text-[11px] font-semibold text-brand-green">— AVAM Foundation</span></div>
         </div>
       </div>
     </section>

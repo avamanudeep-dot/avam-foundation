@@ -17,6 +17,7 @@ export default function ProfileForm({ member }: { member: Member }) {
       <label>Membership ID (permanent)<input value={idText(member.membership_id)} readOnly className={locked} /></label>
       <label>Mobile number (your login)<input value={member.mobile} readOnly className={locked} /></label>
       {TEXT.map(([name, key, label]) => <label key={name}>{label}<input name={name} required={name !== "surname"} maxLength={120} defaultValue={String(member[key])} className={input} /></label>)}
+      <label>Pincode<input name="pincode" required inputMode="numeric" pattern="[1-9][0-9]{5}" title="Enter your 6 digit pincode" maxLength={6} defaultValue={member.pincode} className={input} /></label>
       <label>Nearby landmark<input name="landmark" maxLength={120} defaultValue={member.landmark} className={input} /></label>
       <label>Email<input name="email" type="email" required maxLength={120} defaultValue={member.email} className={input} /></label>
       <label>Date of birth<input name="dob" type="date" required min="1900-01-01" defaultValue={member.dob} className={input} /></label>

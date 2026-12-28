@@ -16,5 +16,5 @@ export default function CardSlot({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("avam:logout", clear);
   }, []);
 
-  return member ? <div className="mx-auto w-full max-w-3xl"><MembershipCard member={member} /></div> : children;
+  return member ? <div className="mx-auto w-full max-w-[520px] [&>div>div:last-child]:justify-center"><MembershipCard member={member} /></div> : children;
 }
