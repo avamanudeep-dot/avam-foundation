@@ -4,14 +4,14 @@ import { redirect } from "next/navigation";
 import { verifyMembershipFee } from "@/app/membership-actions";
 import ActionForm from "@/components/ActionForm";
 import { card, formatDate } from "@/components/MemberDetails";
-import { feeText, idText } from "@/lib/fees";
+import { feeText, idText, makeId } from "@/lib/fees";
 import { getSession } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { offer } from "@/lib/server/joining";
 
 export const metadata: Metadata = { title: "Memberships Admin — AVAM Foundation" };
 
-type Row = { id: number; membership_id: string; name: string; surname: string; mobile: string; fee: number; fee_status: string; fee_utr: string | null; fee_submitted_at: string | null; joined_at: string };
+type Row = { id: number; membership_id: string; name: string; surname: string; mobile: string; fee: number; fee_status: string; fee_utr: string | null; wanted_no: number | null; fee_submitted_at: string | null; joined_at: string };
 
 export default async function MembershipsAdmin() {
   if ((await getSession())?.role !== "admin") redirect("/login");
@@ -24,7 +24,7 @@ export default async function MembershipsAdmin() {
       count(*) FILTER (WHERE fee_status IN ('choose','due','rejected'))::int AS unfinished,
       count(*) FILTER (WHERE fee_status = 'pending')::int AS waiting,
       coalesce(sum(fee) FILTER (WHERE fee_status = 'approved'), 0)::int AS collected FROM members`,
-    sql<Row[]>`SELECT id, membership_id, name, surname, mobile, fee, fee_status, fee_utr, fee_submitted_at, joined_at FROM members WHERE fee_status <> 'free' ORDER BY fee_status = 'pending' DESC, id DESC`,
+    sql<Row[]>`SELECT id, membership_id, name, surname, mobile, fee, fee_status, fee_utr, wanted_no, fee_submitted_at, joined_at FROM members WHERE fee_status <> 'free' ORDER BY fee_status = 'pending' DESC, id DESC`,
     offer(),
   ]);
   const boxes: [string, string][] = [
@@ -46,7 +46,7 @@ export default async function MembershipsAdmin() {
       {waiting.map((r) => (
         <div key={r.id} className={`${card} space-y-3`}>
           <p className="text-sm"><Link href={`/admin/members/${r.membership_id}`} className="font-bold text-brand-green underline">{idText(r.membership_id)}</Link> · {r.name} {r.surname} · {r.mobile}</p>
-          <p className="text-sm">Amount <b>{feeText(r.fee)}</b> · UTR <b className="break-all">{r.fee_utr}</b> · {r.fee_submitted_at && formatDate(r.fee_submitted_at)}</p>
+          <p className="text-sm">{r.wanted_no && <>ID chosen <b>{makeId(r.wanted_no)}</b> · </>}Amount <b>{feeText(r.fee)}</b> · UTR <b className="break-all">{r.fee_utr}</b> · {r.fee_submitted_at && formatDate(r.fee_submitted_at)}</p>
           <div className="grid gap-3 md:grid-cols-2">
             <ActionForm action={verifyMembershipFee} submit="Approve Payment" className="space-y-2">
               <input type="hidden" name="memberId" value={r.id} /><input type="hidden" name="decision" value="approve" />

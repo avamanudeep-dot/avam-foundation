@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { Crown, HeartHandshake, Users, type LucideIcon } from "lucide-react";
-import { chooseContribute, joinFree } from "@/app/membership-actions";
+import { joinFree } from "@/app/membership-actions";
 import ActionForm from "@/components/ActionForm";
 import { FIRST_FREE, LAST_A, LAST_B, makeId, PRICE_A, PRICE_B } from "@/lib/fees";
 import type { Member } from "@/lib/server/members";
@@ -22,11 +23,7 @@ function Option({ icon: Icon, gold, title, price, lines, status, children }: { i
 
 function Contribute({ fee, left }: { fee: number; left: number }) {
   if (!left) return <button type="button" disabled className="w-full cursor-not-allowed rounded-xl bg-slate-200 px-5 py-3 text-sm font-bold text-slate-500">Places filled</button>;
-  return (
-    <ActionForm action={chooseContribute} submit="Contribute & Join" buttonClass="w-full rounded-xl bg-brand-green px-5 py-3 text-sm font-bold text-white disabled:opacity-60">
-      <input type="hidden" name="fee" value={fee} />
-    </ActionForm>
-  );
+  return <Link href={`/membership?pick=${fee}`} className="block w-full rounded-xl bg-brand-green px-5 py-3 text-sm font-bold text-white">Choose ID &amp; Join</Link>;
 }
 
 export default async function ChooseMembership({ member }: { member: Member }) {
@@ -36,10 +33,10 @@ export default async function ChooseMembership({ member }: { member: Member }) {
       <h1 className="font-display text-2xl font-bold text-[#06331f] sm:text-3xl">Choose Your Membership</h1>
       <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600">{[member.name, member.surname].filter(Boolean).join(" ")}, your details are saved. Your Membership ID is given when you join.</p>
       <div className="mt-6 grid gap-5 md:grid-cols-3">
-        <Option icon={Crown} gold title="Founding Members" price={`₹${n(PRICE_A)}`} lines={[`Members 1–${LAST_A}`, `Limited to ${LAST_A} members`]} status={leftA ? `${n(leftA)} places left` : "All places are taken"}>
+        <Option icon={Crown} gold title="Founding Members" price={`₹${n(PRICE_A)}`} lines={[`Choose your ID: 1–${LAST_A}`, `Limited to ${LAST_A} members`]} status={leftA ? `${n(leftA)} places left` : "All places are taken"}>
           <Contribute fee={PRICE_A} left={leftA} />
         </Option>
-        <Option icon={HeartHandshake} gold title="Supporting Members" price={`₹${n(PRICE_B)}`} lines={[`Members ${LAST_A + 1}–${LAST_B}`, "One-time voluntary contribution"]} status={leftB ? `${n(leftB)} places left` : "All places are taken"}>
+        <Option icon={HeartHandshake} gold title="Supporting Members" price={`₹${n(PRICE_B)}`} lines={[`Choose your ID: ${LAST_A + 1}–${LAST_B}`, "One-time voluntary contribution"]} status={leftB ? `${n(leftB)} places left` : "All places are taken"}>
           <Contribute fee={PRICE_B} left={leftB} />
         </Option>
         <Option icon={Users} title="Free Members" price="Free" lines={[`Membership IDs from ${makeId(FIRST_FREE)}`, "No payment required"]} status="Always open">

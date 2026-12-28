@@ -5,16 +5,20 @@ import Membership from "@/components/Membership";
 import FeePayment from "@/components/FeePayment";
 import FeePhases from "@/components/FeePhases";
 import ChooseMembership from "@/components/ChooseMembership";
+import PickNumber from "@/components/PickNumber";
 import { joinedCount, offer } from "@/lib/server/joining";
-import { isActivated } from "@/lib/fees";
+import { band, isActivated } from "@/lib/fees";
 import { getSession } from "@/lib/server/auth";
 import { getMember } from "@/lib/server/members";
 
 export const metadata: Metadata = { title: "Membership — AVAM Foundation" };
 
-export default async function MembershipPage({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
+export default async function MembershipPage({ searchParams }: { searchParams: Promise<{ welcome?: string; pick?: string }> }) {
   const session = await getSession();
   const member = session?.role === "member" ? await getMember(session.userId) : undefined;
+  const pick = Number((await searchParams).pick);
+  // choosing or changing the ID number, before the payment is submitted
+  if (member && !isActivated(member) && member.fee_status !== "pending" && band(pick)) return <PickNumber member={member} fee={pick} />;
   if (member?.fee_status === "choose") return <ChooseMembership member={member} />;
   if (member && !isActivated(member)) return <FeePayment member={member} />;
   if (member) return <Dashboard member={member} welcome={!!(await searchParams).welcome} />;

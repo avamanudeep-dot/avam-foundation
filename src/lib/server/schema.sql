@@ -340,3 +340,9 @@ BEGIN
   END IF;
   RETURN NEW;
 END $$;
+
+-- choose your own ID: the number a paying member asked for. It is held until wanted_until, and for as long
+-- as the payment is being verified. It becomes the membership ID only when the payment is approved.
+ALTER TABLE members ADD COLUMN IF NOT EXISTS wanted_no integer;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS wanted_until text;
+CREATE UNIQUE INDEX IF NOT EXISTS one_holder_per_member_number ON members (wanted_no) WHERE wanted_no IS NOT NULL;

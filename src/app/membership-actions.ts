@@ -7,8 +7,8 @@ import type { FormState } from "@/app/actions";
 import { getSession, requireAdmin } from "@/lib/server/auth";
 import { db, isDuplicate } from "@/lib/server/db";
 import { emailBody, sendEmail, siteUrl } from "@/lib/server/email";
-import { LAST_A, LAST_B, PRICE_A, PRICE_B } from "@/lib/fees";
-import { leftFor, lockJoining, nextId, offer } from "@/lib/server/joining";
+import { band, makeId } from "@/lib/fees";
+import { holdNumber, lockJoining, nextFreeId } from "@/lib/server/joining";
 import { getSettings, paymentsReady } from "@/lib/server/settings";
 import { utrTaken } from "@/lib/server/utr";
 
@@ -27,8 +27,8 @@ export async function joinFree(): Promise<FormState> {
     const [row] = await tx`SELECT membership_id, fee_status FROM members WHERE id = ${session.userId} FOR UPDATE`;
     if (!row || !OPEN.includes(row.fee_status)) return false;
     // someone given an ID before this change keeps it
-    const id = row.membership_id.startsWith("NEW-") ? (await nextId(tx, "free")).id : row.membership_id;
-    await tx`UPDATE members SET membership_id = ${id}, fee = 0, fee_status = 'free', fee_utr = NULL, fee_reason = NULL, status = 'Active' WHERE id = ${session.userId}`;
+    const id = row.membership_id.startsWith("NEW-") ? await nextFreeId(tx) : row.membership_id;
+    await tx`UPDATE members SET membership_id = ${id}, fee = 0, fee_status = 'free', fee_utr = NULL, fee_reason = NULL, wanted_no = NULL, wanted_until = NULL, status = 'Active' WHERE id = ${session.userId}`;
     return true;
   });
   if (!done) return { message: "You have already joined, or a payment is being verified." };
@@ -36,23 +36,33 @@ export async function joinFree(): Promise<FormState> {
   redirect("/membership?welcome=1");
 }
 
-export async function chooseContribute(_: FormState, data: FormData): Promise<FormState> {
+export async function chooseNumber(_: FormState, data: FormData): Promise<FormState> {
   const session = await getSession();
   if (session?.role !== "member") return { message: "Please log in again." };
-  // only the two real amounts can be chosen
-  const fee = Number(data.get("fee")) === PRICE_A ? PRICE_A : PRICE_B;
-  if (!leftFor(await offer(), fee)) return { message: "Those places are filled. Please choose another option." };
+  // only the two real amounts, and only a number inside that amount's range
+  const fee = Number(data.get("fee"));
+  const range = band(fee);
+  const number = Number(data.get("number"));
+  if (!range || !Number.isInteger(number) || number < range[0] || number > range[1]) return { message: "Choose a number from the list." };
   const sql = await db();
-  await sql`UPDATE members SET fee = ${fee}, fee_status = 'due' WHERE id = ${session.userId} AND fee_status IN ('choose','due')`;
-  revalidatePath("/membership");
-  return { message: "", ok: true };
+  const problem = await sql.begin(async (tx) => {
+    await lockJoining(tx);
+    const [row] = await tx`SELECT fee_status FROM members WHERE id = ${session.userId} FOR UPDATE`;
+    if (!row || !OPEN.includes(row.fee_status)) return "You have already joined, or a payment is being verified.";
+    if (!(await holdNumber(tx, session.userId, number))) return `${makeId(number)} is already taken. Please choose another number.`;
+    await tx`UPDATE members SET fee = ${fee}, fee_status = 'due', fee_utr = NULL, fee_reason = NULL WHERE id = ${session.userId}`;
+    return "";
+  });
+  if (problem) return { message: problem };
+  revalidatePath("/", "layout");
+  redirect("/membership");
 }
 
 export async function changeOption(): Promise<FormState> {
   const session = await getSession();
   if (session?.role !== "member") return { message: "Please log in again." };
   const sql = await db();
-  await sql`UPDATE members SET fee = 0, fee_status = 'choose', fee_utr = NULL, fee_reason = NULL WHERE id = ${session.userId} AND fee_status IN ('due','rejected')`;
+  await sql`UPDATE members SET fee = 0, fee_status = 'choose', fee_utr = NULL, fee_reason = NULL, wanted_no = NULL, wanted_until = NULL WHERE id = ${session.userId} AND fee_status IN ('due','rejected')`;
   revalidatePath("/membership");
   return { message: "", ok: true };
 }
@@ -70,16 +80,17 @@ export async function sendMembershipFee(_: FormState, data: FormData): Promise<F
   try {
     const result = await sql.begin(async (tx) => {
       await lockJoining(tx);
-      const [mine] = await tx`SELECT fee FROM members WHERE id = ${session.userId} AND fee_status IN ('due','rejected')`;
+      const [mine] = await tx`SELECT wanted_no FROM members WHERE id = ${session.userId} AND fee_status IN ('due','rejected')`;
       if (!mine) return undefined;
-      if (!leftFor(await offer(tx), mine.fee)) return "full" as const;
+      // empty when the hold ran out and someone else chose the number
+      if (!mine.wanted_no) return "gone" as const;
       if (await utrTaken(tx, utr)) return "used" as const;
       const [found] = await tx`UPDATE members SET fee_status = 'pending', fee_utr = ${utr}, fee_reason = NULL, fee_submitted_at = ${now()}
         WHERE id = ${session.userId} AND fee_status IN ('due','rejected') RETURNING name, surname, mobile, fee`;
       return found;
     });
     if (result === "used") return used;
-    if (result === "full") return { message: "Those places are filled. Choose another option, or contact AVAM Foundation if you already paid." };
+    if (result === "gone") return { message: "Your hold ended and the number was taken. Choose another number, then enter your UTR. Do not pay twice." };
     row = result;
   } catch (error) {
     if (isDuplicate(error)) return used;
@@ -105,17 +116,16 @@ export async function verifyMembershipFee(_: FormState, data: FormData): Promise
   // only a waiting payment changes, so pressing twice does nothing
   const row = await sql.begin(async (tx) => {
     await lockJoining(tx);
-    const [m] = await tx`SELECT membership_id, email, fee, fee_utr FROM members WHERE id = ${id} AND fee_status = 'pending' FOR UPDATE`;
+    const [m] = await tx`SELECT membership_id, email, fee, fee_utr, wanted_no FROM members WHERE id = ${id} AND fee_status = 'pending' FOR UPDATE`;
     if (!m) return { error: "This payment is not waiting for verification." };
     // the permanent ID is given only now, after the money is confirmed
     if (approve && m.membership_id.startsWith("NEW-")) {
-      const band = m.fee === PRICE_A ? "contrib_a" : "contrib_b";
-      const [used] = await tx`SELECT value FROM counters WHERE name = ${band}`;
-      if ((used?.value ?? 0) >= (band === "contrib_a" ? LAST_A : LAST_B)) return { error: "All places in this price band are filled. Reject and refund." };
-      m.membership_id = (await nextId(tx, band)).id;
+      if (!m.wanted_no) return { error: "No ID number was chosen for this payment. Reject it and ask them to choose one." };
+      // the unique ID column refuses a number that someone else already has
+      m.membership_id = makeId(m.wanted_no);
     }
     await tx`UPDATE members SET membership_id = ${m.membership_id}, fee_status = ${approve ? "approved" : "rejected"}, status = ${approve ? "Active" : "Inactive"},
-      fee_reason = ${approve ? null : reason}, fee_decided_at = ${now()}, fee_decided_by = ${admin.userId} WHERE id = ${id}`;
+      fee_reason = ${approve ? null : reason}, wanted_no = NULL, wanted_until = NULL, fee_decided_at = ${now()}, fee_decided_by = ${admin.userId} WHERE id = ${id}`;
     await tx`INSERT INTO audit_log (admin_id, action, detail, at) VALUES (${admin.userId}, ${approve ? "Approved membership fee" : "Rejected membership fee"},
       ${`${m.membership_id} · ₹${m.fee} · UTR ${m.fee_utr}${approve ? "" : ` · ${reason}`}`}, ${now()})`;
     return { membership_id: m.membership_id as string, email: m.email as string };

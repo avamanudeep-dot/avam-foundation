@@ -1,33 +1,43 @@
 import type { TransactionSql } from "postgres";
-import { LAST_A, LAST_B, makeId, FIRST_FREE, PRICE_A, PRICE_B } from "@/lib/fees";
+import { band, FIRST_FREE, HOLD_MINUTES, makeId, PRICE_A, PRICE_B } from "@/lib/fees";
 import { db } from "./db";
 
 // everyone who joins or pays waits here, so two people can never get the same number or the last place
 export const lockJoining = (tx: TransactionSql) => tx`SELECT pg_advisory_xact_lock(hashtext('joining'))`;
 
-// Places used in each price band: numbers already given, plus payments waiting to be verified.
-async function used(sql: TransactionSql) {
-  const [row] = await sql<{ a: number; b: number }[]>`SELECT
-    (coalesce((SELECT value FROM counters WHERE name = 'contrib_a'), 0) + (SELECT count(*) FROM members WHERE fee_status = 'pending' AND fee = ${PRICE_A}))::int AS a,
-    (coalesce((SELECT value FROM counters WHERE name = 'contrib_b'), ${LAST_A}) - ${LAST_A} + (SELECT count(*) FROM members WHERE fee_status = 'pending' AND fee = ${PRICE_B}))::int AS b`;
-  return row;
+// Numbers nobody else can choose: already given, waiting for verification, or held while someone pays.
+export async function takenNumbers(sql: TransactionSql, memberId = 0): Promise<number[]> {
+  const rows = await sql<{ n: number }[]>`SELECT substring(membership_id from 6)::int AS n FROM members WHERE membership_id ~ '^AVAM-[0-9]{5}$'
+    UNION SELECT wanted_no FROM members WHERE wanted_no IS NOT NULL AND id <> ${memberId} AND (fee_status = 'pending' OR wanted_until > ${new Date().toISOString()})`;
+  return rows.map((r) => r.n);
+}
+
+// Holds a number for one member. Call only after lockJoining, so two people cannot take it together.
+export async function holdNumber(tx: TransactionSql, memberId: number, number: number) {
+  if ((await takenNumbers(tx, memberId)).includes(number)) return false;
+  // whoever held it before ran out of time
+  await tx`UPDATE members SET wanted_no = NULL, wanted_until = NULL WHERE wanted_no = ${number} AND id <> ${memberId}`;
+  await tx`UPDATE members SET wanted_no = ${number}, wanted_until = ${new Date(Date.now() + HOLD_MINUTES * 60000).toISOString()} WHERE id = ${memberId}`;
+  return true;
 }
 
 // both contributions are open together; each has its own places
 export type Offer = { leftA: number; leftB: number };
-export const leftFor = (offer: Offer, fee: number) => (fee === PRICE_A ? offer.leftA : fee === PRICE_B ? offer.leftB : 0);
 
-export async function offer(tx?: TransactionSql): Promise<Offer> {
-  const { a, b } = tx ? await used(tx) : await (await db()).begin(used);
-  return { leftA: Math.max(0, LAST_A - a), leftB: Math.max(0, LAST_B - LAST_A - b) };
+export async function offer(): Promise<Offer> {
+  const taken = await (await db()).begin((tx) => takenNumbers(tx));
+  const left = (fee: number) => {
+    const [from, to] = band(fee)!;
+    return to - from + 1 - taken.filter((n) => n >= from && n <= to).length;
+  };
+  return { leftA: left(PRICE_A), leftB: left(PRICE_B) };
 }
 
-// the next number of one sequence; the counter only goes up
-export async function nextId(tx: TransactionSql, counter: "contrib_a" | "contrib_b" | "free") {
-  const start = { contrib_a: 1, contrib_b: LAST_A + 1, free: FIRST_FREE }[counter];
-  const [{ value }] = await tx<{ value: number }[]>`INSERT INTO counters (name, value) VALUES (${counter}, ${start})
+// the next free-member number; the counter only goes up
+export async function nextFreeId(tx: TransactionSql) {
+  const [{ value }] = await tx<{ value: number }[]>`INSERT INTO counters (name, value) VALUES ('free', ${FIRST_FREE})
     ON CONFLICT (name) DO UPDATE SET value = counters.value + 1 RETURNING value`;
-  return { number: value, id: makeId(value) };
+  return makeId(value);
 }
 
 export async function joinedCount(): Promise<number> {
