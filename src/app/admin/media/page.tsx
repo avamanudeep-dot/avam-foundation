@@ -23,7 +23,7 @@ export default async function MediaPage() {
         </form>
       ) : <Link href="/admin" className="text-sm font-semibold text-brand-green underline">← Back to members</Link>}
       <h1 className="font-display text-3xl font-bold text-[#073c2c]">Photos &amp; Videos</h1>
-      <p className="text-sm text-slate-500">These appear on the Gallery page. The newest four photos also show on the Home and Our Work pages.</p>
+      <p className="text-sm text-slate-500">These appear on the Gallery page. The newest four photos also show on the Home and Our Work pages. Items put in a folder show only inside that folder.</p>
       <div className="grid gap-4 md:grid-cols-2">
         <div className={card}><AddMediaForm kind="photo" /></div>
         <div className={card}><AddMediaForm kind="video" /></div>
@@ -35,7 +35,7 @@ export default async function MediaPage() {
               {item.youtube_id ? <YouTube id={item.youtube_id} title={item.caption} /> : (
                 <div className="relative aspect-video overflow-hidden rounded-2xl"><Image src={item.src} alt={item.caption} fill unoptimized className="object-cover" /></div>
               )}
-              <EditMediaForm id={item.id} kind={item.kind} caption={item.caption} />
+              <EditMediaForm id={item.id} kind={item.kind} caption={item.caption} folder={item.folder} />
             </li>
           ))}
         </ul>

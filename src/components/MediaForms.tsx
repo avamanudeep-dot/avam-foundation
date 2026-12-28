@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, type FormEvent } from "react";
 import type { FormState } from "@/app/actions";
 import { addMedia, deleteMedia, updateMedia } from "@/app/media-actions";
+import { FAMILY } from "@/lib/folders";
 
 const input = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
 const button = "rounded-xl bg-brand-green px-4 py-2 text-sm font-semibold text-white disabled:opacity-60";
@@ -46,6 +47,17 @@ function Message({ state }: { state: FormState }) {
   return state.message ? <p role="status" className={`text-sm ${state.ok ? "text-emerald-700" : "text-rose-600"}`}>{state.message}</p> : null;
 }
 
+function FolderSelect({ value = "" }: { value?: string }) {
+  return (
+    <label className="block text-xs text-slate-500">Folder
+      <select key={value} name="folder" defaultValue={value} className={`mt-1 ${input}`}>
+        <option value="">Main gallery</option>
+        <option value={FAMILY}>{FAMILY}</option>
+      </select>
+    </label>
+  );
+}
+
 export function AddMediaForm({ kind }: { kind: "photo" | "video" }) {
   const { state, pending, onSubmit, form } = useMediaForm(addMedia);
   return (
@@ -56,13 +68,14 @@ export function AddMediaForm({ kind }: { kind: "photo" | "video" }) {
         ? <input type="file" name="photo" accept="image/*" required aria-label="Photo file" className="w-full text-xs" />
         : <input type="url" name="link" required placeholder="YouTube link" aria-label="YouTube link" className={input} />}
       <input name="caption" maxLength={80} placeholder="Caption (optional)" aria-label="Caption" className={input} />
+      <FolderSelect />
       <button disabled={pending} className={button}>{pending ? "Please wait…" : `Add ${kind}`}</button>
       <Message state={state} />
     </form>
   );
 }
 
-export function EditMediaForm({ id, kind, caption }: { id: number; kind: "photo" | "video"; caption: string }) {
+export function EditMediaForm({ id, kind, caption, folder }: { id: number; kind: "photo" | "video"; caption: string; folder: string }) {
   const { state, pending, onSubmit, form } = useMediaForm(updateMedia);
   return (
     <div className="space-y-2">
@@ -72,6 +85,7 @@ export function EditMediaForm({ id, kind, caption }: { id: number; kind: "photo"
         {kind === "photo"
           ? <label className="block text-xs text-slate-500">Replace photo<input type="file" name="photo" accept="image/*" className="mt-1 w-full" /></label>
           : <input type="url" name="link" placeholder="New YouTube link (optional)" aria-label="New YouTube link" className={input} />}
+        <FolderSelect value={folder} />
         <button disabled={pending} className={button}>{pending ? "Please wait…" : "Save"}</button>
         <Message state={state} />
       </form>

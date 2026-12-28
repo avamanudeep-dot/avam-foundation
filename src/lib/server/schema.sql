@@ -93,6 +93,8 @@ SELECT 'photo', v.caption, v.src FROM (VALUES
 ) AS v(caption, src)
 WHERE NOT EXISTS (SELECT 1 FROM counters WHERE name = 'media_seeded');
 INSERT INTO counters (name, value) VALUES ('media_seeded', 1) ON CONFLICT (name) DO NOTHING;
+-- empty means the main gallery; otherwise the name of its folder
+ALTER TABLE media ADD COLUMN IF NOT EXISTS folder text NOT NULL DEFAULT '';
 
 -- added for the membership card; members who joined earlier have it empty
 ALTER TABLE members ADD COLUMN IF NOT EXISTS surname text NOT NULL DEFAULT '';

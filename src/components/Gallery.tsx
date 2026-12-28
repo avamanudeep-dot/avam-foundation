@@ -1,12 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Images, Leaf } from "lucide-react";
+import { ArrowRight, Folder, Images, Leaf } from "lucide-react";
 import YouTube from "@/components/YouTube";
+import { FAMILY } from "@/lib/folders";
 import { publicMedia } from "@/lib/server/media";
 
 // all: every photo and video (Gallery page). Otherwise just the newest four photos.
-export default async function Gallery({ all = false }: { all?: boolean }) {
-  const media = await publicMedia();
+// folder: only what is inside that folder.
+export default async function Gallery({ all = false, folder = "" }: { all?: boolean; folder?: string }) {
+  const everything = await publicMedia();
+  const media = everything.filter((item) => item.folder === folder);
+  const family = everything.filter((item) => item.folder === FAMILY);
   const photos = media.filter((item) => item.kind === "photo").slice(0, all ? undefined : 4);
   const videos = all ? media.filter((item) => item.youtube_id) : [];
   return (
@@ -16,15 +20,31 @@ export default async function Gallery({ all = false }: { all?: boolean }) {
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-green-pale text-brand-green">
             <Images size={20} />
           </span>
-          <h2 className="text-xl font-bold text-neutral-900">Our Work in Action</h2>
+          <h2 className="text-xl font-bold text-neutral-900">{folder || "Our Work in Action"}</h2>
         </div>
-        {!all && (
+        {folder ? (
+          <Link href="/gallery" className="text-sm font-semibold text-brand-green underline">← Back to Gallery</Link>
+        ) : !all && (
           <Link href="/gallery" className="flex items-center gap-2 rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-semibold text-neutral-800 hover:border-brand-green hover:text-brand-green">
             View Gallery
             <ArrowRight size={14} />
           </Link>
         )}
       </div>
+
+      {all && !folder && (
+        <Link href="/gallery/family" className="mb-6 flex max-w-sm items-center gap-4 rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm hover:border-brand-green">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-brand-green-pale text-brand-green">
+            <Folder size={28} />
+          </span>
+          <span>
+            <span className="block font-bold text-neutral-900">{FAMILY}</span>
+            <span className="text-sm text-slate-500">{family.length} {family.length === 1 ? "item" : "items"}</span>
+          </span>
+        </Link>
+      )}
+
+      {folder && media.length === 0 && <p className="mb-4 text-sm text-slate-500">No photos yet.</p>}
 
       <div id="gallery" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {photos.map((photo) => (
@@ -47,12 +67,12 @@ export default async function Gallery({ all = false }: { all?: boolean }) {
           </div>
         ))}
 
-        <div className="relative flex aspect-square flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl bg-brand-green-pale p-4 text-center">
+        {!folder && <div className="relative flex aspect-square flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl bg-brand-green-pale p-4 text-center">
           <Leaf className="text-brand-green" size={22} />
           <p className="font-display text-sm italic leading-snug text-brand-green">
             &ldquo;Kindness today, a brighter tomorrow.&rdquo;
           </p>
-        </div>
+        </div>}
       </div>
 
       {videos.length > 0 && (
