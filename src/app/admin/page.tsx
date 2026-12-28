@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import DeleteMember from "@/components/DeleteMember";
 import { card, formatDate } from "@/components/MemberDetails";
 import { idText } from "@/lib/fees";
 import { requireAdmin } from "@/lib/server/auth";
@@ -29,13 +30,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {members.length === 0 ? <p className="text-sm text-slate-500">{q ? "No member matches that search." : "No members have registered yet."}</p> : (
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="text-xs text-slate-400">
-              <tr>{["Membership ID", "Name", "Mobile", "Email", "Status", "Joined"].map((h) => <th key={h} className="pb-2 pr-3 font-medium">{h}</th>)}</tr>
+              <tr>{["Membership ID", "Name", "Mobile", "Email", "Status", "Joined", ""].map((h) => <th key={h} className="pb-2 pr-3 font-medium">{h}</th>)}</tr>
             </thead>
             <tbody>
               {members.map((m) => (
                 <tr key={m.id} className="border-t border-emerald-50">
                   <td className="py-3 pr-3"><Link href={`/admin/members/${m.membership_id}`} className="font-bold text-brand-green underline">{idText(m.membership_id)}</Link></td>
-                  <td className="pr-3">{m.name}</td><td className="pr-3">{m.mobile}</td><td className="pr-3">{m.email}</td><td className="pr-3">{m.status}</td><td>{formatDate(m.joined_at)}</td>
+                  <td className="pr-3">{m.name}</td><td className="pr-3">{m.mobile}</td><td className="pr-3">{m.email}</td><td className="pr-3">{m.status}</td><td className="pr-3">{formatDate(m.joined_at)}</td>
+                  <td><DeleteMember id={m.id} name={m.name} /></td>
                 </tr>
               ))}
             </tbody>

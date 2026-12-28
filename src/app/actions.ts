@@ -211,3 +211,21 @@ export async function setStatus(data: FormData) {
   await sql`UPDATE members SET status = ${status} WHERE id = ${id} AND (${status} = 'Inactive' OR fee_status IN ('free','approved'))`;
   revalidatePath("/admin/members/[id]", "page");
 }
+
+// Removes the person and their login. Club purchases, club donations and draw wins go with them;
+// Helping Hands, merit and special day records stay without the link. The activity log keeps a line.
+export async function deleteMember(data: FormData) {
+  const admin = await requireAdmin();
+  const id = Number(data.get("memberId"));
+  if (!Number.isInteger(id)) return;
+  const sql = await db();
+  await sql.begin(async (tx) => {
+    const [gone] = await tx`DELETE FROM members WHERE id = ${id} RETURNING membership_id, name, mobile, fee, fee_status, fee_utr`;
+    if (!gone) return;
+    await tx`DELETE FROM sessions WHERE role = 'member' AND user_id = ${id}`;
+    await tx`INSERT INTO audit_log (admin_id, action, detail, at) VALUES (${admin.userId}, 'Deleted member',
+      ${`${gone.membership_id} · ${gone.name} · ${gone.mobile} · fee Rs ${gone.fee} ${gone.fee_status}${gone.fee_utr ? ` · UTR ${gone.fee_utr}` : ""}`}, ${new Date().toISOString()})`;
+  });
+  revalidatePath("/", "layout");
+  redirect("/admin");
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cancelPurchase, setStatus } from "@/app/actions";
+import DeleteMember from "@/components/DeleteMember";
 import { MemberSummary, card, formatDate } from "@/components/MemberDetails";
 import MembershipCard from "@/components/MembershipCard";
 import PurchaseForm from "@/components/PurchaseForm";
@@ -28,6 +29,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         <input type="hidden" name="status" value={member.status === "Active" ? "Inactive" : "Active"} />
         <button className="rounded-xl border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green">Mark {member.status === "Active" ? "Inactive" : "Active"}</button>
       </form>
+      <DeleteMember id={member.id} name={member.name} />
       <div className={card}>
         <h2 className="mb-3 font-bold text-[#093c2c]">Record a club purchase for {member.membership_id}</h2>
         <PurchaseForm membershipId={member.membership_id} owned={purchases.filter((p) => !p.cancelled_at).map((p) => p.club_slug)} />
