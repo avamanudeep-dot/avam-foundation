@@ -40,7 +40,7 @@ export async function chooseContribute(): Promise<FormState> {
   const session = await getSession();
   if (session?.role !== "member") return { message: "Please log in again." };
   const { fee } = await offer();
-  if (fee === null) return { message: "All contributing places are filled. Please join free." };
+  if (fee === null) return { message: "No contributing place is open right now. Please join free, or try again later." };
   const sql = await db();
   await sql`UPDATE members SET fee = ${fee}, fee_status = 'due' WHERE id = ${session.userId} AND fee_status IN ('choose','due')`;
   revalidatePath("/membership");
@@ -84,7 +84,7 @@ export async function sendMembershipFee(_: FormState, data: FormData): Promise<F
       return found;
     });
     if (result === "used") return used;
-    if (result === "full") return { message: "All contributing places are filled. Please join free, or contact AVAM Foundation if you already paid." };
+    if (result === "full") return { message: "No contributing place is open right now. Please join free, or contact AVAM Foundation if you already paid." };
     if (result === "moved") { revalidatePath("/membership"); return { message: "The ₹1,000 places have just filled. The contribution is now lower. If you already paid ₹1,000, please contact AVAM Foundation." }; }
     row = result;
   } catch (error) {
