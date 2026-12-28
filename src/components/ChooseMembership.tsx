@@ -33,7 +33,7 @@ export default async function ChooseMembership({ member }: { member: Member }) {
   return (
     <section className="mx-auto w-full max-w-5xl px-4 py-8 text-center">
       <h1 className="font-display text-2xl font-bold text-[#06331f] sm:text-3xl">Choose Your Membership</h1>
-      <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600">{member.name} {member.surname}, your details are saved. Your Membership ID is given when you join.</p>
+      <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600">{[member.name, member.surname].filter(Boolean).join(" ")}, your details are saved. Your Membership ID is given when you join.</p>
       <div className="mt-6 grid gap-5 md:grid-cols-3">
         <Option icon={Crown} gold title="Founding Members" price={`₹${n(PRICE_A)}`} lines={[`Members 1–${LAST_A}`, `Limited to ${LAST_A} members`]} status={leftA ? `${n(leftA)} of ${LAST_A} places left` : "All founding places are taken"}>
           {fee === PRICE_A ? <Contribute /> : <Closed label="Places filled" />}

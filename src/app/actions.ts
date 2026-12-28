@@ -25,12 +25,24 @@ const MOBILE = /^[6-9]\d{9}$/;
 
 const NOT_CONNECTED = { message: "The database is not connected yet. Please try later." };
 
+// shows only the first name, to confirm the right person was typed
+export async function findReferrer(id: string): Promise<FormState> {
+  const member = process.env.DATABASE_URL ? await getMemberByMembershipId(String(id).slice(0, 20)) : undefined;
+  if (!member || member.membership_id.startsWith("NEW-")) return { message: "No member has that ID. Check it, or leave it empty." };
+  return { message: `✓ ${member.membership_id} accepted – ${member.name.split(/\s+/)[0]}`, ok: true };
+}
+
 export async function register(_: FormState, data: FormData): Promise<FormState> {
   if (!process.env.DATABASE_URL) return NOT_CONNECTED;
-  const required = { name: "Name", surname: "Surname", gothram: "Gothram", mandal: "Mandal", district: "District", village: "Village", houseNo: "House number" };
+  const required = { name: "Name and surname", gothram: "Gothram", place: "Village and mandal", district: "District", houseNo: "House number" };
   for (const [field, label] of Object.entries(required)) {
     if (!text(data, field)) return { message: `${label} is required.` };
   }
+  // one box for both: "Village, Mandal"
+  const [village, ...rest] = text(data, "place").split(",").map((part) => part.trim());
+  const mandal = rest.join(", ");
+  if (!village || !mandal) return { message: "Write the village, then a comma, then the mandal." };
+  if (text(data, "name").split(/\s+/).length < 2) return { message: "Enter your name and surname." };
   if ([...Object.keys(required), "landmark", "email"].some((field) => text(data, field).length > 120)) return { message: "One of the entries is too long." };
 
   const mobile = text(data, "mobile");
@@ -59,10 +71,10 @@ export async function register(_: FormState, data: FormData): Promise<FormState>
   let id: number;
   try {
     id = await insertMember({
-      name: text(data, "name"), surname: text(data, "surname"), dob: text(data, "dob"), mobile, email,
+      name: text(data, "name"), surname: "", dob: text(data, "dob"), mobile, email,
       blood_group: text(data, "bloodGroup"), marital_status: text(data, "maritalStatus"),
-      gothram: text(data, "gothram"), mandal: text(data, "mandal"), district: text(data, "district"),
-      village: text(data, "village"), house_no: text(data, "houseNo"), landmark: text(data, "landmark"),
+      gothram: text(data, "gothram"), mandal, district: text(data, "district"),
+      village, house_no: text(data, "houseNo"), landmark: text(data, "landmark"),
       referred_by: referrer?.membership_id ?? "", password_hash: hashPassword(password), ...picture,
     });
   } catch (error) {
@@ -128,7 +140,7 @@ export async function updateProfile(_: FormState, data: FormData): Promise<FormS
     district: text(data, "district"), house_no: text(data, "houseNo"), landmark: text(data, "landmark"), email: text(data, "email").toLowerCase(),
     dob: text(data, "dob"), blood_group: text(data, "bloodGroup"), marital_status: text(data, "maritalStatus"),
   };
-  if (Object.entries(row).some(([key, value]) => key !== "landmark" && !value)) return { message: "Please fill every box." };
+  if (Object.entries(row).some(([key, value]) => key !== "landmark" && key !== "surname" && !value)) return { message: "Please fill every box." };
   if (Object.values(row).some((value) => value.length > 120)) return { message: "One of the entries is too long." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(row.email)) return { message: "Enter a valid email address." };
   if (!validDob(row.dob)) return { message: "Enter your date of birth." };

@@ -15,7 +15,7 @@ export default async function FeePayment({ member }: { member: Member }) {
   return (
     <section className="mx-auto w-full max-w-lg space-y-4 px-4 py-8 text-center">
       <h1 className="font-display text-2xl font-bold text-[#06331f]">Complete your membership</h1>
-      <p className="text-sm text-slate-600">{member.name} {member.surname} · Your Membership ID is given after the payment is verified.</p>
+      <p className="text-sm text-slate-600">{[member.name, member.surname].filter(Boolean).join(" ")} · Your Membership ID is given after the payment is verified.</p>
       {member.fee_status === "pending" ? (
         <div className={card}>
           <Clock size={60} className="mx-auto text-amber-500" />

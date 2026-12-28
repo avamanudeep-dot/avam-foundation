@@ -2,20 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { login, register } from "@/app/actions";
+import { findReferrer, login, register } from "@/app/actions";
 import { useServerForm } from "@/components/useServerForm";
 import { BLOOD_GROUPS, MARITAL_STATUSES } from "@/lib/options";
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { CalendarDays, Eye, EyeOff, Home, IdCard, Landmark, Lock, Mail, MapPin, Phone, User } from "lucide-react";
 
 const REGISTER_FIELDS = [
-  { name: "name", label: "Name", icon: User, autoComplete: "given-name" },
-  { name: "surname", label: "Surname", icon: User, autoComplete: "family-name" },
+  { name: "name", label: "Name & Surname", icon: User, autoComplete: "name", pattern: "\\s*\\S+(\\s+\\S+)+\\s*", title: "Enter your name and surname" },
   { name: "email", label: "Email ID", icon: Mail, type: "email", autoComplete: "email" },
   { name: "gothram", label: "Gothram", icon: IdCard },
-  { name: "mandal", label: "Mandal", icon: MapPin },
+  { name: "place", label: "Village, Mandal (with a comma)", icon: MapPin, pattern: ".*\\S.*,.*\\S.*", title: "Write the village, then a comma, then the mandal" },
   { name: "district", label: "District", icon: MapPin },
-  { name: "village", label: "Village", icon: MapPin },
   { name: "houseNo", label: "House No.", icon: Home },
   { name: "landmark", label: "Nearby Landmark (optional)", icon: Landmark, optional: true },
 ];
@@ -81,7 +79,7 @@ export default function AuthForm({ mode, adminOnly = false, next = "", fee }: { 
 
                 {!isLogin && (
                   <>
-                    <Input name="referral" label="Referral ID (optional)" icon={IdCard} required={false} maxLength={20} />
+                    <ReferralInput />
                     <Select name="bloodGroup" label="Blood Group" options={BLOOD_GROUPS} />
                     <Select name="maritalStatus" label="Marital Status" options={MARITAL_STATUSES} />
                     <label className="block text-sm text-slate-600">
@@ -114,6 +112,22 @@ export default function AuthForm({ mode, adminOnly = false, next = "", fee }: { 
             )}
           <Lotus className="mx-auto mt-3 w-16" />
       </div>
+    </div>
+  );
+}
+
+// optional: the person can check the member ID before signing up
+function ReferralInput() {
+  const [value, setValue] = useState("");
+  const [result, setResult] = useState<{ ok?: boolean; message: string }>();
+  const check = async () => { if (value.trim()) setResult(await findReferrer(value)); };
+  return (
+    <div>
+      <Input name="referral" label="Referral Member ID (optional)" icon={IdCard} required={false} maxLength={20} value={value}
+        onChange={(e) => { setValue(e.target.value); setResult(undefined); }} onBlur={check}
+        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); check(); } }}
+        end={<button type="button" onClick={check} className="text-sm font-bold text-[#0b4a22]">Search</button>} />
+      {result && <p role="status" className={`mt-1 px-1 text-sm font-semibold ${result.ok ? "text-emerald-700" : "text-rose-600"}`}>{result.message}</p>}
     </div>
   );
 }

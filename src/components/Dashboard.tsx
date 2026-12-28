@@ -83,7 +83,7 @@ export default async function Dashboard({ member, welcome }: { member: Member; w
             {info.map(([label, value]) => <div key={label} className="flex justify-between gap-4 py-2 text-sm"><dt className="shrink-0 text-slate-500">{label}</dt><dd className="min-w-0 break-words text-right font-semibold text-slate-800">{value}</dd></div>)}
           </dl>
           <Link href="/profile" className="mt-3 inline-block rounded-xl border border-brand-green px-5 py-2.5 text-sm font-bold text-brand-green">Edit Profile</Link>
-          {(!member.surname || !member.dob) && <p className="mt-2 text-sm text-amber-700">Please add your {[!member.surname && "surname", !member.dob && "date of birth"].filter(Boolean).join(" and ")} in Edit Profile.</p>}
+          {!member.dob && <p className="mt-2 text-sm text-amber-700">Please add your date of birth in Edit Profile.</p>}
         </div>
       </div>
 

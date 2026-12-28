@@ -33,16 +33,21 @@ export async function getMember(id: number): Promise<Member | undefined> {
   return member;
 }
 
+// Accepts AVAM-10001, avam10001, 10001, AVAM01, AVAM1 or just 1. Older members have AVAM01, newer ones AVAM-00001.
 export async function getMemberByMembershipId(membershipId: string) {
   const typed = membershipId.replace(/\s/g, "").toUpperCase();
-  // AVAM-00007 (or 00007 digits) is the new numbering; AVAM7 or AVAM07 is an older member
-  const number = /^AVAM(-?)(\d{1,9})$/.exec(typed);
-  const id = !number ? (/^NEW-\d+$/.test(typed) ? typed : null)
-    : number[1] || number[2].length >= 5 ? makeId(Number(number[2])) : `AVAM${String(Number(number[2])).padStart(2, "0")}`;
-  if (!id) return undefined;
+  const number = /^(?:AVAM)?(-?)(\d{1,9})$/.exec(typed);
+  let ids = /^NEW-\d+$/.test(typed) ? [typed] : [];
+  if (number) {
+    const older = `AVAM${String(Number(number[2])).padStart(2, "0")}`, newer = makeId(Number(number[2]));
+    ids = number[1] || number[2].length >= 5 ? [newer] : [older, newer];
+  }
   const sql = await db();
-  const [member] = await sql<Member[]>`SELECT ${sql.unsafe(COLUMNS)} FROM members WHERE membership_id = ${id}`;
-  return member;
+  for (const id of ids) {
+    const [member] = await sql<Member[]>`SELECT ${sql.unsafe(COLUMNS)} FROM members WHERE membership_id = ${id}`;
+    if (member) return member;
+  }
+  return undefined;
 }
 
 export async function searchMembers(query: string): Promise<Member[]> {

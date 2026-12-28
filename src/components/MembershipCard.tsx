@@ -44,7 +44,9 @@ export default function MembershipCard({ member }: { member: Member }) {
     { label: "District", value: member.district, icon: ICONS.pin },
     { label: "Membership ID", value: member.membership_id, icon: ICONS.id },
     { label: "Blood Group", value: member.blood_group, icon: ICONS.drop },
-  ];
+  // newer members type name and surname together, so there is no separate surname line
+  ].filter((row) => row.label !== "Surname" || member.surname);
+  const gap = 407.5 / (rows.length - 1);
 
   async function download() {
     setBusy(true);
@@ -123,7 +125,7 @@ export default function MembershipCard({ member }: { member: Member }) {
         </g>
 
         {rows.map((row, i) => {
-          const y = 349 + i * 81.5;
+          const y = 349 + i * gap;
           return (
             <g key={row.label}>
               <rect x="509" y={y - 29} width="75" height="62" rx="12" fill="#e3f3d4" />
@@ -148,9 +150,10 @@ export default function MembershipCard({ member }: { member: Member }) {
           );
         })}
 
-        <rect x="340" y="945" width="105" height="3" fill="#fff" />
-        <text x="768" y="961" textAnchor="middle" fontSize="44" fontStyle="italic" fill="#fff" textLength="596" lengthAdjust="spacingAndGlyphs">Together for a Better Tomorrow</text>
-        <rect x="1092" y="945" width="105" height="3" fill="#fff" />
+        <rect x="340" y="919" width="105" height="3" fill="#fff" />
+        <text x="768" y="935" textAnchor="middle" fontSize="44" fontStyle="italic" fill="#fff" textLength="596" lengthAdjust="spacingAndGlyphs">Together for a Better Tomorrow</text>
+        <rect x="1092" y="919" width="105" height="3" fill="#fff" />
+        <text x="768" y="981" textAnchor="middle" fontSize="34" fontWeight="bold" fill="#fff" letterSpacing="1">www.avamfoundation.org</text>
       </svg>
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
