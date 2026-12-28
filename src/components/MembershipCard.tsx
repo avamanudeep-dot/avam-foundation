@@ -102,7 +102,6 @@ export default function MembershipCard({ member }: { member: Member }) {
         <rect x="406" y="204" width="36" height="5" fill={LIGHT} />
         <text x="458" y="218" fontSize="36" fontWeight="bold" fill={LIGHT} textLength="272">FOUNDATION</text>
         <rect x="746" y="204" width="48" height="5" fill={LIGHT} />
-        <text x="400" y="256" fontSize="31" fontWeight="bold" fill="#3b2412" textLength="420" lengthAdjust="spacingAndGlyphs">Together for a Better Tomorrow</text>
 
         <path d="M906 128h568c14 0 20 10 12 22l-40 66c-6 10-16 14-30 14H872c-12 0-16-8-10-18l22-68c4-10 10-16 22-16Z" fill={DARK} stroke={LIGHT} strokeWidth="7" />
         <g fill="#fff">
@@ -150,10 +149,9 @@ export default function MembershipCard({ member }: { member: Member }) {
           );
         })}
 
-        <rect x="340" y="919" width="105" height="3" fill="#fff" />
-        <text x="768" y="935" textAnchor="middle" fontSize="44" fontStyle="italic" fill="#fff" textLength="596" lengthAdjust="spacingAndGlyphs">Together for a Better Tomorrow</text>
-        <rect x="1092" y="919" width="105" height="3" fill="#fff" />
-        <text x="768" y="981" textAnchor="middle" fontSize="34" fontWeight="bold" fill="#fff" letterSpacing="1">www.avamfoundation.org</text>
+        <rect x="340" y="943" width="105" height="3" fill="#fff" />
+        <text x="768" y="957" textAnchor="middle" fontSize="40" fontWeight="bold" fill="#fff" letterSpacing="1">www.avamfoundation.org</text>
+        <rect x="1092" y="943" width="105" height="3" fill="#fff" />
       </svg>
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
