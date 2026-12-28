@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, User } from "lucide-react";
 import { ClubIcon, ProcessPanel, ProgressSteps } from "@/components/ClubBits";
 import EnrollForm from "@/components/EnrollForm";
+import PhotoForm from "@/components/PhotoForm";
 import { getSession } from "@/lib/server/auth";
 import { availableSlots, findClub } from "@/lib/server/donations";
 import { getMember, getPurchases } from "@/lib/server/members";
@@ -51,7 +52,14 @@ export default async function EnrollPage({ params }: { params: Promise<{ slug: s
               <>
                 {!ready && <p className="mb-4 rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900">Online donations are not open yet. Please try again later.</p>}
                 {slots === 0 && <p className="mb-4 rounded-xl bg-rose-100 px-4 py-3 text-sm font-semibold text-rose-800">Club Full</p>}
-                <EnrollForm club={club.slug} amount={club.amount} membershipId={member.membership_id} full={slots === 0 || !ready} details={
+                {!member.has_photo && (
+                  <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+                    <p className="font-bold">Add your photo to join this club.</p>
+                    <p>Logged in members see it in the club members list.</p>
+                    <PhotoForm label="Your photo" />
+                  </div>
+                )}
+                <EnrollForm club={club.slug} amount={club.amount} membershipId={member.membership_id} full={slots === 0 || !ready || !member.has_photo} details={
                   <div className="overflow-hidden rounded-xl border border-green-100">
                     <h3 className="bg-green-50 px-4 py-2 font-bold text-green-900">Member Details <span className="text-sm font-semibold text-slate-700">(Auto-Fetched)</span></h3>
                     <div className="flex flex-col gap-4 p-4 sm:flex-row">

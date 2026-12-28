@@ -8,7 +8,7 @@ export const lockJoining = (tx: TransactionSql) => tx`SELECT pg_advisory_xact_lo
 // Numbers nobody else can choose: already given, waiting for verification, or held while someone pays.
 export async function takenNumbers(sql: TransactionSql, memberId = 0): Promise<number[]> {
   const rows = await sql<{ n: number }[]>`SELECT substring(membership_id from 6)::int AS n FROM members WHERE membership_id ~ '^AVAM-[0-9]{5}$'
-    UNION SELECT wanted_no FROM members WHERE wanted_no IS NOT NULL AND id <> ${memberId} AND (fee_status = 'pending' OR wanted_until > ${new Date().toISOString()})`;
+    UNION SELECT wanted_no FROM members WHERE wanted_no IS NOT NULL AND id <> ${memberId} AND (fee_status IN ('pending','correction') OR wanted_until > ${new Date().toISOString()})`;
   return rows.map((r) => r.n);
 }
 

@@ -9,6 +9,7 @@ import { db, isDuplicate } from "@/lib/server/db";
 import { emailBody, sendEmail, siteUrl } from "@/lib/server/email";
 import { band, makeId } from "@/lib/fees";
 import { holdNumber, lockJoining, nextFreeId } from "@/lib/server/joining";
+import { readPhoto } from "@/lib/server/photo";
 import { getSettings, paymentsReady } from "@/lib/server/settings";
 import { utrTaken } from "@/lib/server/utr";
 
@@ -73,6 +74,9 @@ export async function sendMembershipFee(_: FormState, data: FormData): Promise<F
   if (session?.role !== "member") return { message: "Please log in again." };
   const utr = text(data, "utr", 40).replace(/\s/g, "").toUpperCase();
   if (!/^[A-Z0-9]{10,25}$/.test(utr)) return { message: "Enter the UTR / transaction number from your receipt (10 to 25 letters or numbers)." };
+  const proof = await readPhoto(data.get("screenshot"));
+  if ("error" in proof) return { message: proof.error! };
+  if (!proof.photo) return { message: "Add the payment screenshot." };
   if (!paymentsReady(await getSettings())) return { message: "Online payments are not open yet. Please try again later." };
   const used = { message: "This UTR number was already submitted." };
   const sql = await db();
@@ -80,13 +84,14 @@ export async function sendMembershipFee(_: FormState, data: FormData): Promise<F
   try {
     const result = await sql.begin(async (tx) => {
       await lockJoining(tx);
-      const [mine] = await tx`SELECT wanted_no FROM members WHERE id = ${session.userId} AND fee_status IN ('due','rejected')`;
+      const [mine] = await tx`SELECT wanted_no FROM members WHERE id = ${session.userId} AND fee_status IN ('due','rejected','correction')`;
       if (!mine) return undefined;
       // empty when the hold ran out and someone else chose the number
       if (!mine.wanted_no) return "gone" as const;
       if (await utrTaken(tx, utr)) return "used" as const;
-      const [found] = await tx`UPDATE members SET fee_status = 'pending', fee_utr = ${utr}, fee_reason = NULL, fee_submitted_at = ${now()}
-        WHERE id = ${session.userId} AND fee_status IN ('due','rejected') RETURNING name, surname, mobile, fee`;
+      const [found] = await tx`UPDATE members SET fee_status = 'pending', fee_utr = ${utr}, fee_reason = NULL, fee_submitted_at = ${now()},
+        fee_proof = ${proof.photo}, fee_proof_type = ${proof.photo_type}, fee_number = wanted_no
+        WHERE id = ${session.userId} AND fee_status IN ('due','rejected','correction') RETURNING name, surname, mobile, fee`;
       return found;
     });
     if (result === "used") return used;
@@ -107,16 +112,21 @@ export async function sendMembershipFee(_: FormState, data: FormData): Promise<F
 export async function verifyMembershipFee(_: FormState, data: FormData): Promise<FormState> {
   const admin = await requireAdmin();
   const id = Number(data.get("memberId"));
-  const approve = data.get("decision") === "approve";
+  const decision = String(data.get("decision"));
+  const approve = decision === "approve";
+  const correction = decision === "correction";
   const reason = text(data, "reason", 300);
   if (!Number.isInteger(id)) return { message: "Member not found." };
   if (approve && data.get("checked") !== "on") return { message: "Tick the box to confirm you saw this money in the bank account." };
-  if (!approve && !reason) return { message: "Write the reason for rejecting." };
+  if (!approve && !correction && decision !== "reject") return { message: "Choose an action." };
+  if (!approve && !reason) return { message: correction ? "Write what they need to correct." : "Write the reason for rejecting." };
+  const status = approve ? "approved" : correction ? "correction" : "rejected";
   const sql = await db();
   // only a waiting payment changes, so pressing twice does nothing
   const row = await sql.begin(async (tx) => {
     await lockJoining(tx);
-    const [m] = await tx`SELECT membership_id, email, fee, fee_utr, wanted_no FROM members WHERE id = ${id} AND fee_status = 'pending' FOR UPDATE`;
+    const [m] = await tx`SELECT membership_id, email, fee, fee_utr, wanted_no FROM members WHERE id = ${id}
+      AND (fee_status = 'pending' OR (${decision === "reject"} AND fee_status = 'correction')) FOR UPDATE`;
     if (!m) return { error: "This payment is not waiting for verification." };
     // the permanent ID is given only now, after the money is confirmed
     if (approve && m.membership_id.startsWith("NEW-")) {
@@ -124,16 +134,16 @@ export async function verifyMembershipFee(_: FormState, data: FormData): Promise
       // the unique ID column refuses a number that someone else already has
       m.membership_id = makeId(m.wanted_no);
     }
-    await tx`UPDATE members SET membership_id = ${m.membership_id}, fee_status = ${approve ? "approved" : "rejected"}, status = ${approve ? "Active" : "Inactive"},
-      fee_reason = ${approve ? null : reason}, wanted_no = NULL, wanted_until = NULL, fee_decided_at = ${now()}, fee_decided_by = ${admin.userId} WHERE id = ${id}`;
-    await tx`INSERT INTO audit_log (admin_id, action, detail, at) VALUES (${admin.userId}, ${approve ? "Approved membership fee" : "Rejected membership fee"},
+    await tx`UPDATE members SET membership_id = ${m.membership_id}, fee_status = ${status}, status = ${approve ? "Active" : "Inactive"},
+      fee_reason = ${approve ? null : reason}, wanted_no = ${correction ? m.wanted_no : null}, wanted_until = NULL, fee_decided_at = ${now()}, fee_decided_by = ${admin.userId} WHERE id = ${id}`;
+    await tx`INSERT INTO audit_log (admin_id, action, detail, at) VALUES (${admin.userId}, ${approve ? "Approved membership fee" : correction ? "Asked to correct membership payment" : "Rejected membership fee"},
       ${`${m.membership_id} · ₹${m.fee} · UTR ${m.fee_utr}${approve ? "" : ` · ${reason}`}`}, ${now()})`;
     return { membership_id: m.membership_id as string, email: m.email as string };
   });
   if ("error" in row) return { message: row.error! };
-  after(() => sendEmail(row.email, approve ? `Your membership is active – ${row.membership_id}` : "Membership payment not verified",
-    emailBody(approve ? "Welcome to AVAM Foundation" : "We could not verify your payment", approve ? [["Membership ID", row.membership_id]] : [["Reason", reason]],
+  after(() => sendEmail(row.email, approve ? `Your membership is active – ${row.membership_id}` : correction ? "Please correct your payment details" : "Membership payment not verified",
+    emailBody(approve ? "Welcome to AVAM Foundation" : correction ? "Please correct your payment details" : "We could not verify your payment", approve ? [["Membership ID", row.membership_id]] : [[correction ? "What to correct" : "Reason", reason]],
       [["Open my membership", `${siteUrl()}/membership`, "#0b4a24"]])));
   revalidatePath("/admin/memberships");
-  return { message: approve ? `${row.membership_id} is now active.` : "Payment rejected.", ok: true };
+  return { message: approve ? `${row.membership_id} is now active.` : correction ? "Sent back for correction." : "Payment rejected.", ok: true };
 }

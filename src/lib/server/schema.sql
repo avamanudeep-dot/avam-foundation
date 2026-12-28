@@ -331,7 +331,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS one_membership_payment_per_utr ON members (upp
 -- two ID sequences: a member gets a permanent ID only after joining (paid and verified, or free).
 -- Until then the ID is the placeholder 'NEW-<number>' and fee_status is 'choose', 'due', 'pending' or 'rejected'.
 ALTER TABLE members DROP CONSTRAINT IF EXISTS members_fee_status_check;
-ALTER TABLE members ADD CONSTRAINT members_fee_status_check CHECK (fee_status IN ('free','choose','due','pending','approved','rejected'));
+ALTER TABLE members ADD CONSTRAINT members_fee_status_check CHECK (fee_status IN ('free','choose','due','pending','correction','approved','rejected'));
 
 CREATE OR REPLACE FUNCTION keep_membership_id() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -346,3 +346,9 @@ END $$;
 ALTER TABLE members ADD COLUMN IF NOT EXISTS wanted_no integer;
 ALTER TABLE members ADD COLUMN IF NOT EXISTS wanted_until text;
 CREATE UNIQUE INDEX IF NOT EXISTS one_holder_per_member_number ON members (wanted_no) WHERE wanted_no IS NOT NULL;
+
+-- payment proof for the membership fee. fee_number is the ID number the payment was sent for, kept even if rejected.
+ALTER TABLE members ADD COLUMN IF NOT EXISTS fee_proof bytea;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS fee_proof_type text;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS fee_number integer;
+UPDATE members SET fee_number = wanted_no WHERE fee_number IS NULL AND fee_status = 'pending';

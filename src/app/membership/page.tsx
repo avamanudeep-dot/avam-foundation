@@ -18,7 +18,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
   const member = session?.role === "member" ? await getMember(session.userId) : undefined;
   const pick = Number((await searchParams).pick);
   // choosing or changing the ID number, before the payment is submitted
-  if (member && !isActivated(member) && member.fee_status !== "pending" && band(pick)) return <PickNumber member={member} fee={pick} />;
+  if (member && !isActivated(member) && member.fee_status !== "pending" && member.fee_status !== "correction" && band(pick)) return <PickNumber member={member} fee={pick} />;
   if (member?.fee_status === "choose") return <ChooseMembership member={member} />;
   if (member && !isActivated(member)) return <FeePayment member={member} />;
   if (member) return <Dashboard member={member} welcome={!!(await searchParams).welcome} />;

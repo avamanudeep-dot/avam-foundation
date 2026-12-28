@@ -5,7 +5,7 @@ export type Member = {
   id: number; membership_id: string; name: string; surname: string; dob: string; mobile: string; email: string;
   blood_group: string; marital_status: string; gothram: string; mandal: string;
   district: string; village: string; house_no: string; landmark: string;
-  referred_by: string; fee: number; fee_status: "free" | "choose" | "due" | "pending" | "approved" | "rejected"; fee_utr: string | null; fee_reason: string | null; wanted_no: number | null; wanted_until: string | null; has_photo: boolean; status: "Active" | "Inactive"; joined_at: string;
+  referred_by: string; fee: number; fee_status: "free" | "choose" | "due" | "pending" | "correction" | "approved" | "rejected"; fee_utr: string | null; fee_reason: string | null; wanted_no: number | null; wanted_until: string | null; has_photo: boolean; status: "Active" | "Inactive"; joined_at: string;
 };
 export type Purchase = { id: number; club_slug: string; club_name: string; amount: number; purchased_at: string; cancelled_at: string | null };
 export type NewMember = Omit<Member, "id" | "membership_id" | "has_photo" | "status" | "joined_at" | "fee" | "fee_status" | "fee_utr" | "fee_reason" | "wanted_no" | "wanted_until"> & {

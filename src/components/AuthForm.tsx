@@ -86,7 +86,7 @@ export default function AuthForm({ mode, adminOnly = false, next = "", fee }: { 
                       Profile Photo (optional, up to 2 MB)
                       <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" className="mt-1 block w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-brand-green-pale file:px-4 file:py-2 file:font-semibold file:text-brand-green" />
                     </label>
-                    <p className="text-xs text-slate-500">Your membership ID is given when you join, in the next step. Your details are seen only by you and AVAM administrators.</p>
+                    <p className="text-xs text-slate-500">Your membership ID is given when you join, in the next step. A photo is needed to join a club. If you join one, logged in members see your photo, name and membership ID.</p>
                   </>
                 )}
 
