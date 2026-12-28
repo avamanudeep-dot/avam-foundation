@@ -33,7 +33,8 @@ export async function enroll(_: FormState, data: FormData): Promise<FormState> {
   if (!club) return { message: "Choose a club." };
   if (data.get("agree") !== "on") return { message: "Please tick the monthly donation agreement." };
   const sql = await db();
-  const [member] = await sql`SELECT status FROM members WHERE id = ${id}`;
+  const [member] = await sql`SELECT status, fee_status FROM members WHERE id = ${id}`;
+  if (member && (member.fee_status === "due" || member.fee_status === "pending" || member.fee_status === "rejected")) return { message: "Please complete your membership fee first, on the Membership page." };
   if (member?.status !== "Active") return { message: "Your membership is inactive. Please contact AVAM Foundation." };
   if (!paymentsReady(await getSettings())) return { message: "Online donations are not open yet. Please try again later." };
   const result = await reserve(id, club.slug);

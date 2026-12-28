@@ -317,3 +317,13 @@ ALTER TABLE merit_applications ADD COLUMN IF NOT EXISTS member_id integer REFERE
 
 -- who referred the member at sign up (optional membership ID)
 ALTER TABLE members ADD COLUMN IF NOT EXISTS referred_by text NOT NULL DEFAULT '';
+
+-- phase-wise membership fee; members who joined before it are 'free' and are never charged
+ALTER TABLE members ADD COLUMN IF NOT EXISTS fee integer NOT NULL DEFAULT 0;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS fee_status text NOT NULL DEFAULT 'free' CHECK (fee_status IN ('free','due','pending','approved','rejected'));
+ALTER TABLE members ADD COLUMN IF NOT EXISTS fee_utr text;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS fee_reason text;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS fee_submitted_at text;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS fee_decided_at text;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS fee_decided_by integer REFERENCES admins(id);
+CREATE UNIQUE INDEX IF NOT EXISTS one_membership_payment_per_utr ON members (upper(fee_utr)) WHERE fee_status IN ('pending','approved');

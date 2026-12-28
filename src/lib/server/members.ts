@@ -1,28 +1,38 @@
+import { phaseFor } from "@/lib/fees";
 import { db } from "./db";
 
 export type Member = {
   id: number; membership_id: string; name: string; surname: string; dob: string; mobile: string; email: string;
   blood_group: string; marital_status: string; gothram: string; mandal: string;
   district: string; village: string; house_no: string; landmark: string;
-  referred_by: string; has_photo: boolean; status: "Active" | "Inactive"; joined_at: string;
+  referred_by: string; fee: number; fee_status: "free" | "due" | "pending" | "approved" | "rejected"; fee_utr: string | null; fee_reason: string | null; has_photo: boolean; status: "Active" | "Inactive"; joined_at: string;
 };
 export type Purchase = { id: number; club_slug: string; club_name: string; amount: number; purchased_at: string; cancelled_at: string | null };
-export type NewMember = Omit<Member, "id" | "membership_id" | "has_photo" | "status" | "joined_at"> & {
+export type NewMember = Omit<Member, "id" | "membership_id" | "has_photo" | "status" | "joined_at" | "fee" | "fee_status" | "fee_utr" | "fee_reason"> & {
   password_hash: string; photo: Uint8Array | null; photo_type: string | null;
 };
 
 // password_hash and the photo bytes are never part of a member object
-const COLUMNS = "id, membership_id, name, surname, dob, mobile, email, blood_group, marital_status, gothram, mandal, district, village, house_no, landmark, referred_by, photo IS NOT NULL AS has_photo, status, joined_at";
+const COLUMNS = "id, membership_id, name, surname, dob, mobile, email, blood_group, marital_status, gothram, mandal, district, village, house_no, landmark, referred_by, fee, fee_status, fee_utr, fee_reason, photo IS NOT NULL AS has_photo, status, joined_at";
 
-export async function insertMember(m: NewMember): Promise<number> {
+// the last membership number handed out; it only goes up
+export async function lastMemberNumber(): Promise<number> {
+  const sql = await db();
+  const [row] = await sql`SELECT value FROM counters WHERE name = 'member'`;
+  return row?.value ?? 0;
+}
+
+export async function insertMember(m: NewMember): Promise<{ id: number; fee: number }> {
   const sql = await db();
   return sql.begin(async (tx) => {
     // the row lock makes simultaneous sign ups wait their turn; a failed insert rolls the number back
     const [{ value }] = await tx`INSERT INTO counters (name, value) VALUES ('member', 1)
       ON CONFLICT (name) DO UPDATE SET value = counters.value + 1 RETURNING value`;
+    // the fee follows the number given, so two people can never both get the last cheaper or dearer place
+    const { fee } = phaseFor(value);
     // AVAM01, AVAM02 ... AVAM99, AVAM100
-    await tx`INSERT INTO members ${tx({ ...m, id: value, membership_id: `AVAM${String(value).padStart(2, "0")}`, joined_at: new Date().toISOString() })}`;
-    return value as number;
+    await tx`INSERT INTO members ${tx({ ...m, id: value, membership_id: `AVAM${String(value).padStart(2, "0")}`, joined_at: new Date().toISOString(), fee, fee_status: fee ? "due" : "free", status: fee ? "Inactive" : "Active" })}`;
+    return { id: value as number, fee };
   });
 }
 

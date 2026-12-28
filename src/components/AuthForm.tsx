@@ -33,7 +33,7 @@ function Input({ label, icon: Icon, prefix, end, ...props }: InputProps) {
   );
 }
 
-export default function AuthForm({ mode, adminOnly = false, next = "" }: { mode: "login" | "register"; adminOnly?: boolean; next?: string }) {
+export default function AuthForm({ mode, adminOnly = false, next = "", fee }: { mode: "login" | "register"; adminOnly?: boolean; next?: string; fee?: string }) {
   const isLogin = mode === "login";
   const { state, pending, onSubmit } = useServerForm(isLogin ? login : register);
   const [notice, setNotice] = useState("");
@@ -62,6 +62,7 @@ export default function AuthForm({ mode, adminOnly = false, next = "" }: { mode:
         <div className="my-1 flex items-center gap-2"><span className="h-px flex-1 bg-[#cbb161]" /><Lotus className="w-9" /><span className="h-px flex-1 bg-[#cbb161]" /></div>
         <p className="text-center font-display text-base italic text-[#3d5c2f]">Together for a Better Tomorrow</p>
         {!isLogin && <p className="mt-3 text-center text-sm font-semibold text-slate-700">Create your membership</p>}
+        {fee && <p className="mt-2 rounded-xl border border-[#cbb161] bg-[#fdf6e0] px-4 py-2 text-center text-sm text-slate-700">Membership fee: <b className="text-[#0b4a22]">{fee}</b></p>}
 
           <>
               <form method="post" onSubmit={(event) => { setNotice(""); onSubmit(event); }} className="mt-5 space-y-3">
