@@ -110,6 +110,8 @@ export async function registerSsc(_: FormState, data: FormData): Promise<FormSta
 export async function trackMerit(_: FormState, data: FormData): Promise<FormState> {
   const ref = text(data, "ref", 30).toUpperCase().replace(/\s/g, "");
   const mobile = text(data, "mobile", 10);
+  // fresher applications have an empty mobile2, so an empty number must never reach the comparison below
+  if (!MOBILE.test(mobile)) return { message: "Enter a valid 10 digit mobile number." };
   const sql = await db();
   const since = Date.now() - 15 * 60 * 1000;
   const [{ n }] = await sql`SELECT count(*)::int AS n FROM help_attempts WHERE ref = ${ref} AND at > ${since}`;
