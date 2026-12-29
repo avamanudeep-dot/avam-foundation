@@ -1,11 +1,15 @@
 import type { Member } from "@/lib/server/members";
 
-// The gold card for ₹1,000 members. It is drawn on the same 1536 x 1024 grid as the approved design.
+// The gold and silver cards. They are drawn on the same 1536 x 1024 grid as the approved gold design.
 export const PREMIUM_VIEW = { x: 66, y: 98, width: 1404, height: 828 };
 
 const DARK = "#0d3311";
 const SERIF = "Georgia, 'Times New Roman', serif";
-const GOLD = "url(#gold)";
+const METAL = "url(#metal)";
+const TIERS = {
+  gold: { stops: ["#b8860b", "#f7e29a", "#c99a2e", "#fbeaa8", "#a8780f"], paper: ["#fffaea", "#fdf6dd", "#f6e8bd"], light: "#f5dc8c", edge: "#fff3c4", seal: "#f3d67c", rim: "#a8780f", heading: "PREMIUM", type: "Founding Member" },
+  silver: { stops: ["#7d858d", "#f2f4f6", "#9aa2aa", "#ffffff", "#6f777f"], paper: ["#ffffff", "#f3f5f7", "#e3e7eb"], light: "#e6eaee", edge: "#ffffff", seal: "#dfe3e8", rim: "#6f777f", heading: "SILVER", type: "Supporting Member" },
+};
 
 // Long values are squeezed to fit instead of running off the card.
 const fit = (value: string, size: number, width: number) =>
@@ -19,24 +23,27 @@ const ICONS = [
   "M460 598h4v5h14v-5h4v5h6a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-34a2 2 0 0 1-2-2v-26a2 2 0 0 1 2-2h6Zm-4 14v18h30v-18Zm4 3h5v5h-5Zm8 0h5v5h-5Zm8 0h5v5h-5Zm-16 8h5v5h-5Zm8 0h5v5h-5Z",
 ];
 
-export default function PremiumCardArt({ member }: { member: Member }) {
+export default function PremiumCardArt({ member, tier }: { member: Member; tier: keyof typeof TIERS }) {
+  const look = TIERS[tier];
+  // an amount is printed only if this member really paid it
+  const paid = member.fee_status === "approved" ? member.fee : 0;
   const joined = new Date(member.joined_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
   const name = [member.name, member.surname].filter(Boolean).join(" ");
   const rows = [
     { label: "Name", wide: 79, value: name, y: 399, size: 36 },
     { label: "Membership ID", wide: 205, value: member.membership_id, y: 473, size: 46, strong: true },
-    { label: "Membership Type", wide: 224, value: "Founding Member", y: 545, size: 40, strong: true },
+    { label: member.designation ? "Designation" : "Membership Type", wide: member.designation ? 171 : 224, value: member.designation || look.type, y: 545, size: 40, strong: true },
     { label: "Joined On", wide: 138, value: joined, y: 618, size: 37 },
   ];
 
   return (
     <>
       <defs>
-        <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#b8860b" /><stop offset="0.25" stopColor="#f7e29a" /><stop offset="0.5" stopColor="#c99a2e" /><stop offset="0.75" stopColor="#fbeaa8" /><stop offset="1" stopColor="#a8780f" />
+        <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+          {look.stops.map((color, i) => <stop key={i} offset={i / 4} stopColor={color} />)}
         </linearGradient>
         <linearGradient id="cream" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fffaea" /><stop offset="0.5" stopColor="#fdf6dd" /><stop offset="1" stopColor="#f6e8bd" />
+          {look.paper.map((color, i) => <stop key={i} offset={i / 2} stopColor={color} />)}
         </linearGradient>
         <linearGradient id="deep" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#143f12" /><stop offset="0.55" stopColor="#082808" /><stop offset="1" stopColor="#12380f" />
@@ -51,15 +58,15 @@ export default function PremiumCardArt({ member }: { member: Member }) {
 
         {/* top right corner */}
         <path d="M1030 110c70 90 110 190 250 215 80 14 130 2 178 14V110Z" fill="url(#deep)" />
-        <path d="M1030 118c70 90 110 186 250 211 80 14 130 2 178 14" fill="none" stroke={GOLD} strokeWidth="10" />
-        <path d="M1098 110c62 76 86 150 190 180 66 18 122 6 170 18" fill="none" stroke={GOLD} strokeWidth="4" />
+        <path d="M1030 118c70 90 110 186 250 211 80 14 130 2 178 14" fill="none" stroke={METAL} strokeWidth="10" />
+        <path d="M1098 110c62 76 86 150 190 180 66 18 122 6 170 18" fill="none" stroke={METAL} strokeWidth="4" />
 
         {/* bottom wave */}
         <path d="M78 650C180 718 300 745 470 741c200-5 330 92 560 100 190 6 310-80 428-188v261H78Z" fill="url(#deep)" />
-        <path d="M78 650C180 718 300 745 470 741c200-5 330 92 560 100 190 6 310-80 428-188" fill="none" stroke={GOLD} strokeWidth="13" />
+        <path d="M78 650C180 718 300 745 470 741c200-5 330 92 560 100 190 6 310-80 428-188" fill="none" stroke={METAL} strokeWidth="13" />
       </g>
-      <rect x="78" y="110" width="1380" height="804" rx="58" fill="none" stroke={GOLD} strokeWidth="10" />
-      <rect x="86" y="118" width="1364" height="788" rx="51" fill="none" stroke="#fff3c4" strokeWidth="2" />
+      <rect x="78" y="110" width="1380" height="804" rx="58" fill="none" stroke={METAL} strokeWidth="10" />
+      <rect x="86" y="118" width="1364" height="788" rx="51" fill="none" stroke={look.edge} strokeWidth="2" />
 
       <image href="/images/logo.png" x="141" y="133" width="182" height="182" />
       <rect x="362" y="172" width="3" height="120" fill="#4d6b3a" />
@@ -67,16 +74,16 @@ export default function PremiumCardArt({ member }: { member: Member }) {
       <text x="401" y="277" fontSize="25" fontWeight="bold" fill={DARK} textLength="589">TOGETHER FOR A BETTER TOMORROW</text>
 
       {/* crown */}
-      <path d="M1296 186l-8-30 18 13 16-23 16 23 18-13-8 30Zm0 4h52v7h-52Z" fill={GOLD} />
-      <g fill="#f5dc8c">
+      <path d="M1296 186l-8-30 18 13 16-23 16 23 18-13-8 30Zm0 4h52v7h-52Z" fill={METAL} />
+      <g fill={look.light}>
         <circle cx="1287" cy="153" r="4" /><circle cx="1322" cy="143" r="4" /><circle cx="1357" cy="153" r="4" />
       </g>
-      <g textAnchor="middle" fontSize="24" fontWeight="bold" fill="#f5dc8c">
-        <text x="1322" y="224" textLength="132">PREMIUM</text>
+      <g textAnchor="middle" fontSize="24" fontWeight="bold" fill={look.light}>
+        <text x="1322" y="224" textLength="132">{look.heading}</text>
         <text x="1322" y="250" textLength="172">MEMBERSHIP</text>
       </g>
 
-      <rect x="138" y="338" width="268" height="297" rx="22" fill="#d9d9d9" stroke={GOLD} strokeWidth="6" />
+      <rect x="138" y="338" width="268" height="297" rx="22" fill="#d9d9d9" stroke={METAL} strokeWidth="6" />
       <g clipPath="url(#premium-photo)">
         {member.has_photo ? (
           <image href={`/api/photo/${member.id}`} x="142" y="342" width="260" height="289" preserveAspectRatio="xMidYMid slice" />
@@ -97,18 +104,20 @@ export default function PremiumCardArt({ member }: { member: Member }) {
         </g>
       ))}
 
-      <text x="143" y="829" fontFamily={SERIF} fontSize="104" fontWeight="bold" fill={GOLD} textLength="332" lengthAdjust="spacingAndGlyphs">₹1,000</text>
-      <text x="144" y="868" fontSize="24" fontWeight="bold" fill="#fdf6dd" textLength="416">MEMBERSHIP CONTRIBUTION</text>
-      <rect x="616" y="860" width="78" height="2" fill="#d9b85c" />
+      {paid > 0 && <>
+        <text x="143" y="829" fontFamily={SERIF} fontSize="104" fontWeight="bold" fill={METAL} textLength="332" lengthAdjust="spacingAndGlyphs">₹{paid.toLocaleString("en-IN")}</text>
+        <text x="144" y="868" fontSize="24" fontWeight="bold" fill="#fdf6dd" textLength="416">MEMBERSHIP CONTRIBUTION</text>
+      </>}
+      <rect x="616" y="860" width="78" height="2" fill={look.light} />
       <text x="713" y="870" fontSize="26" fill="#fdf6dd" textLength="307">www.avamfoundation.org</text>
-      <rect x="1038" y="860" width="78" height="2" fill="#d9b85c" />
+      <rect x="1038" y="860" width="78" height="2" fill={look.light} />
 
       {/* seal */}
       <path d={`M${Array.from({ length: 48 }, (_, i) => {
         const r = i % 2 ? 93 : 101, a = (i * Math.PI) / 24;
         return `${(1326 + r * Math.cos(a)).toFixed(1)} ${(792 + r * Math.sin(a)).toFixed(1)}`;
-      }).join("L")}Z`} fill={GOLD} />
-      <circle cx="1326" cy="792" r="78" fill="#f3d67c" stroke="#a8780f" strokeWidth="4" />
+      }).join("L")}Z`} fill={METAL} />
+      <circle cx="1326" cy="792" r="78" fill={look.seal} stroke={look.rim} strokeWidth="4" />
       <g fill="#3b2c05">
         {[-1, 1].map((side) => Array.from({ length: 7 }, (_, i) => {
           const a = Math.PI / 2 + side * (0.45 + i * 0.32);

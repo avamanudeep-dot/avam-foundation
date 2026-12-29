@@ -50,7 +50,7 @@ export async function chooseNumber(_: FormState, data: FormData): Promise<FormSt
     await lockJoining(tx);
     const [row] = await tx`SELECT fee_status FROM members WHERE id = ${session.userId} FOR UPDATE`;
     if (!row || !OPEN.includes(row.fee_status)) return "You have already joined, or a payment is being verified.";
-    if (!(await holdNumber(tx, session.userId, number))) return `${makeId(number)} is already taken. Please choose another number.`;
+    if (!(await holdNumber(tx, session.userId, number))) return `${makeId(number)} is not available. Please choose another number.`;
     await tx`UPDATE members SET fee = ${fee}, fee_status = 'due', fee_utr = NULL, fee_reason = NULL WHERE id = ${session.userId}`;
     return "";
   });

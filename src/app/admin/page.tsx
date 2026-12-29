@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import DeleteMember from "@/components/DeleteMember";
+import EditMember from "@/components/EditMember";
 import { card, formatDate } from "@/components/MemberDetails";
 import { idText } from "@/lib/fees";
 import { requireAdmin } from "@/lib/server/auth";
@@ -19,7 +20,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <p className="mt-1 text-sm text-slate-500">Search a member, then open them to check details and record a club purchase.</p>
       <Link href="/admin/media" className="mt-3 inline-block rounded-xl border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green">Manage photos &amp; videos</Link>
       <Link href="/admin/draw" className="ml-2 mt-3 inline-block rounded-xl border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green">Monthly Lucky Draw</Link>
-      {[["/admin/memberships", "Membership Payments"], ["/admin/donations", "Club Donations"], ["/admin/special-days", "Special Day Donations"], ["/admin/helping-hands", "Helping Hands"], ["/admin/merit", "Merit & Recognition"], ["/admin/activities", "Activity Reports"], ["/admin/payment-settings", "Payment Settings"]].map(([href, label]) => (
+      {[["/admin/ids", "Membership ID Management"], ["/admin/memberships", "Membership Payments"], ["/admin/donations", "Club Donations"], ["/admin/special-days", "Special Day Donations"], ["/admin/helping-hands", "Helping Hands"], ["/admin/merit", "Merit & Recognition"], ["/admin/activities", "Activity Reports"], ["/admin/payment-settings", "Payment Settings"]].map(([href, label]) => (
         <Link key={href} href={href} className="ml-2 mt-3 inline-block rounded-xl border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green">{label}</Link>
       ))}
       <form className="mt-5 flex gap-2">
@@ -37,7 +38,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <tr key={m.id} className="border-t border-emerald-50">
                   <td className="py-3 pr-3"><Link href={`/admin/members/${m.membership_id}`} className="font-bold text-brand-green underline">{idText(m.membership_id)}</Link></td>
                   <td className="pr-3">{m.name}</td><td className="pr-3">{m.mobile}</td><td className="pr-3">{m.email}</td><td className="pr-3">{m.status}</td><td className="pr-3">{formatDate(m.joined_at)}</td>
-                  <td><DeleteMember id={m.id} name={m.name} /></td>
+                  <td><div className="flex items-center gap-3"><EditMember member={m} /><DeleteMember id={m.id} name={m.name} /></div></td>
                 </tr>
               ))}
             </tbody>

@@ -58,7 +58,7 @@ export default function NumberPicker({ fee, from, to, taken, birthday }: Props) 
         </label>
         {search && (
           <p role="status" className={`mt-2 text-sm font-semibold ${free(typed) ? "text-brand-green" : "text-rose-700"}`}>
-            {typed < from || typed > to ? `Choose a number from ${from} to ${to}.` : used.has(typed) ? `${makeId(typed)} is already taken.` : `${makeId(typed)} is available.`}
+            {typed < from || typed > to ? `Choose a number from ${from} to ${to}.` : used.has(typed) ? `${makeId(typed)} is not available.` : `${makeId(typed)} is available.`}
           </p>
         )}
       </div>
@@ -81,11 +81,11 @@ export default function NumberPicker({ fee, from, to, taken, birthday }: Props) 
         </div>
         <div className="mt-3 grid grid-cols-5 gap-1.5 sm:grid-cols-10">
           {all.slice(start - from, start - from + BLOCK).map((n) => (
-            <button key={n} type="button" disabled={used.has(n)} onClick={() => choose(n)} aria-pressed={selected === n} aria-label={used.has(n) ? `${n}, already taken` : String(n)}
+            <button key={n} type="button" disabled={used.has(n)} onClick={() => choose(n)} aria-pressed={selected === n} aria-label={used.has(n) ? `${n}, not available` : String(n)}
               className={`rounded-lg border py-2 text-sm font-semibold ${used.has(n) ? "cursor-not-allowed border-slate-200 bg-slate-200 text-slate-400 line-through" : selected === n ? "border-brand-green bg-brand-green text-white" : "border-emerald-900/15 bg-white text-[#06331f]"}`}>{n}</button>
           ))}
         </div>
-        <p className="mt-2 text-xs text-slate-500">Grey numbers are already taken.</p>
+        <p className="mt-2 text-xs text-slate-500">Grey numbers are not available.</p>
       </div>
     </div>
   );

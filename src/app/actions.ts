@@ -203,12 +203,13 @@ export async function cancelPurchase(data: FormData) {
 }
 
 export async function setStatus(data: FormData) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const id = Number(data.get("memberId"));
   const status = data.get("status") === "Inactive" ? "Inactive" : "Active";
   if (!Number.isInteger(id)) return;
   const sql = await db();
-  await sql`UPDATE members SET status = ${status} WHERE id = ${id} AND (${status} = 'Inactive' OR fee_status IN ('free','approved'))`;
+  const [changed] = await sql`UPDATE members SET status = ${status} WHERE id = ${id} AND (${status} = 'Inactive' OR fee_status IN ('free','approved')) RETURNING membership_id, name`;
+  if (changed) await sql`INSERT INTO audit_log (admin_id, action, detail, at) VALUES (${admin.userId}, ${`Marked ${status}`}, ${`${changed.membership_id} · ${changed.name}`}, ${new Date().toISOString()})`;
   revalidatePath("/admin/members/[id]", "page");
 }
 

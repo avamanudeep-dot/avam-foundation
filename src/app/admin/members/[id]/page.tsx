@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cancelPurchase, setStatus } from "@/app/actions";
-import AdminControls from "@/components/AdminControls";
+import MemberEditForm from "@/components/MemberEditForm";
 import DeleteMember from "@/components/DeleteMember";
 import { MemberSummary, card, formatDate } from "@/components/MemberDetails";
 import MembershipCard from "@/components/MembershipCard";
@@ -27,7 +27,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         : <p className={card}>This person has not finished joining, so there is no card or membership ID yet. <Link href="/admin/memberships" className="font-bold text-brand-green underline">Verify payments</Link></p>}
       <div className={`${card} space-y-5 border-2 border-brand-green`}>
         <h2 className="text-lg font-bold text-[#093c2c]">Admin controls</h2>
-        <AdminControls key={member.membership_id} member={member} />
+        <MemberEditForm key={member.membership_id} member={member} onMemberPage />
         <div className="flex flex-wrap items-center gap-5 border-t border-emerald-100 pt-4">
           <form action={setStatus}>
             <input type="hidden" name="memberId" value={member.id} />

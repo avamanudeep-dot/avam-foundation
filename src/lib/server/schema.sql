@@ -358,3 +358,25 @@ UPDATE members SET fee_number = wanted_no WHERE fee_number IS NULL AND fee_statu
 
 -- PIN code; members who joined earlier have it empty
 ALTER TABLE members ADD COLUMN IF NOT EXISTS pincode text NOT NULL DEFAULT '';
+
+-- a title shown on the card (no access rights), and a card design the admin picked; empty follows the payment
+ALTER TABLE members ADD COLUMN IF NOT EXISTS designation text NOT NULL DEFAULT '';
+ALTER TABLE members ADD COLUMN IF NOT EXISTS card_type text NOT NULL DEFAULT '' CHECK (card_type IN ('','gold','silver','green'));
+
+-- numbers the admin has blocked or reserved; nobody can choose them until released or given out by the admin
+CREATE TABLE IF NOT EXISTS id_blocks (
+  number integer PRIMARY KEY CHECK (number > 0),
+  kind text NOT NULL CHECK (kind IN ('blocked','reserved')),
+  reason text NOT NULL DEFAULT '',
+  admin_id integer REFERENCES admins(id),
+  at text NOT NULL
+);
+ALTER TABLE id_blocks ENABLE ROW LEVEL SECURITY;
+
+-- 1 to 5 were kept back before this table existed; put them in once, unless someone already has the number
+INSERT INTO id_blocks (number, kind, reason, at)
+SELECT n, 'blocked', 'Kept back by the foundation', '2026-12-29T00:00:00.000Z' FROM generate_series(1, 5) AS n
+WHERE NOT EXISTS (SELECT 1 FROM counters WHERE name = 'blocks_seeded')
+  AND NOT EXISTS (SELECT 1 FROM members WHERE membership_id ~ ('^AVAM-?0*' || n || '$'))
+ON CONFLICT (number) DO NOTHING;
+INSERT INTO counters (name, value) VALUES ('blocks_seeded', 1) ON CONFLICT (name) DO NOTHING;

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import PremiumCardArt, { PREMIUM_VIEW } from "@/components/PremiumCardArt";
-import { PRICE_A } from "@/lib/fees";
+import { PRICE_A, PRICE_B } from "@/lib/fees";
 import type { Member } from "@/lib/server/members";
 
 const WIDTH = 1536;
@@ -38,19 +38,22 @@ export default function MembershipCard({ member }: { member: Member }) {
   const svg = useRef<SVGSVGElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  // members who paid ₹1,000 get the gold card
-  const premium = member.fee === PRICE_A && member.fee_status === "approved";
+  // ₹1,000 gets gold, ₹365 silver, everyone else green, unless the admin picked a card
+  const paid = member.fee_status === "approved" ? member.fee : 0;
+  const type = member.card_type || (paid === PRICE_A ? "gold" : paid === PRICE_B ? "silver" : "green");
+  const premium = type !== "green";
   const view = premium ? PREMIUM_VIEW : { x: 0, y: 0, width: WIDTH, height: HEIGHT };
 
   const rows = [
     { label: "Name", value: member.name, icon: ICONS.person },
-    { label: "Surname", value: member.surname || "—", icon: ICONS.person },
+    { label: "Surname", value: member.surname, icon: ICONS.person },
     { label: "Mandal", value: member.mandal, icon: ICONS.pin },
     { label: "District", value: member.district, icon: ICONS.pin },
     { label: "Membership ID", value: member.membership_id, icon: ICONS.id },
     { label: "Blood Group", value: member.blood_group, icon: ICONS.drop },
+    { label: "Designation", value: member.designation, icon: ICONS.id },
   // newer members type name and surname together, so there is no separate surname line
-  ].filter((row) => row.label !== "Surname" || member.surname);
+  ].filter((row) => row.value !== "" || (row.label !== "Surname" && row.label !== "Designation"));
   const gap = 407.5 / (rows.length - 1);
 
   async function download() {
@@ -83,7 +86,7 @@ export default function MembershipCard({ member }: { member: Member }) {
   return (
     <div>
       <svg ref={svg} xmlns="http://www.w3.org/2000/svg" viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`} fontFamily={FONT} role="img" aria-label={`Membership card of ${member.name}, ${member.membership_id}`} className="block h-auto w-full drop-shadow-lg">
-        {premium ? <PremiumCardArt member={member} /> : <>
+        {type !== "green" ? <PremiumCardArt member={member} tier={type} /> : <>
         <defs>
           <clipPath id="card-shape"><rect x="12" y="24" width="1512" height="978" rx="56" /></clipPath>
           <clipPath id="card-photo"><rect x="101" y="357" width="314" height="394" rx="30" /></clipPath>

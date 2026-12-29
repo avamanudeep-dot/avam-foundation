@@ -3,8 +3,6 @@
 export const PRICE_A = 1000, PRICE_B = 365;
 export const LAST_A = 100, LAST_B = 9999, FIRST_FREE = 10001;
 
-// numbers the foundation keeps back: nobody can choose them
-export const RESERVED = [1, 2, 3, 4, 5];
 // minutes a chosen number stays held while the member pays
 export const HOLD_MINUTES = 30;
 // the numbers each paid amount may choose from
