@@ -131,7 +131,9 @@ export async function verifyMembershipFee(_: FormState, data: FormData): Promise
     // the permanent ID is given only now, after the money is confirmed
     if (approve && m.membership_id.startsWith("NEW-")) {
       if (!m.wanted_no) return { error: "No ID number was chosen for this payment. Reject it and ask them to choose one." };
-      // the unique ID column refuses a number that someone else already has
+      // an older member can have the same number written another way, like AVAM07 for AVAM7
+      const [owner] = await tx`SELECT membership_id FROM members WHERE membership_id ~ ${`^AVAM-?0*${m.wanted_no}$`}`;
+      if (owner) return { error: `${owner.membership_id} already belongs to another member. Send it back or reject it so they can choose another number.` };
       m.membership_id = makeId(m.wanted_no);
     }
     await tx`UPDATE members SET membership_id = ${m.membership_id}, fee_status = ${status}, status = ${approve ? "Active" : "Inactive"},

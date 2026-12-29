@@ -33,14 +33,14 @@ export async function getMember(id: number): Promise<Member | undefined> {
   return member;
 }
 
-// Accepts AVAM-10001, avam10001, 10001, AVAM01, AVAM1 or just 1. Older members have AVAM01, newer ones AVAM-00001.
+// Accepts AVAM10001, avam10001, 10001, AVAM01, AVAM1 or just 1. IDs look like AVAM1; some have AVAM01 or AVAM-00001.
 export async function getMemberByMembershipId(membershipId: string) {
   const typed = membershipId.replace(/\s/g, "").toUpperCase();
-  const number = /^(?:AVAM)?(-?)(\d{1,9})$/.exec(typed);
+  const number = /^(?:AVAM)?-?(\d{1,9})$/.exec(typed);
   let ids = /^NEW-\d+$/.test(typed) ? [typed] : [];
   if (number) {
-    const older = `AVAM${String(Number(number[2])).padStart(2, "0")}`, newer = makeId(Number(number[2]));
-    ids = number[1] || number[2].length >= 5 ? [newer] : [older, newer];
+    const n = Number(number[1]);
+    ids = [makeId(n), `AVAM${String(n).padStart(2, "0")}`, `AVAM-${String(n).padStart(5, "0")}`];
   }
   const sql = await db();
   for (const id of ids) {
