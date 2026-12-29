@@ -337,7 +337,8 @@ ALTER TABLE members ADD CONSTRAINT members_fee_status_check CHECK (fee_status IN
 
 CREATE OR REPLACE FUNCTION keep_membership_id() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  IF NEW.membership_id IS DISTINCT FROM OLD.membership_id AND OLD.membership_id NOT LIKE 'NEW-%' THEN
+  -- avam.allow_id_change is set, for one transaction, only when the admin gives a member an ID
+  IF NEW.membership_id IS DISTINCT FROM OLD.membership_id AND OLD.membership_id NOT LIKE 'NEW-%' AND coalesce(current_setting('avam.allow_id_change', true), '') <> 'on' THEN
     RAISE EXCEPTION 'membership_id cannot be changed';
   END IF;
   RETURN NEW;

@@ -35,9 +35,13 @@ export async function offer(): Promise<Offer> {
 
 // the next free-member number; the counter only goes up
 export async function nextFreeId(tx: TransactionSql) {
-  const [{ value }] = await tx<{ value: number }[]>`INSERT INTO counters (name, value) VALUES ('free', ${FIRST_FREE})
-    ON CONFLICT (name) DO UPDATE SET value = counters.value + 1 RETURNING value`;
-  return makeId(value);
+  // the admin may have given a number by hand, so skip any that is used
+  const taken = await takenNumbers(tx);
+  for (;;) {
+    const [{ value }] = await tx<{ value: number }[]>`INSERT INTO counters (name, value) VALUES ('free', ${FIRST_FREE})
+      ON CONFLICT (name) DO UPDATE SET value = counters.value + 1 RETURNING value`;
+    if (!taken.includes(value)) return makeId(value);
+  }
 }
 
 export async function joinedCount(): Promise<number> {

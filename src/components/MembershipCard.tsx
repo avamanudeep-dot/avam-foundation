@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import PremiumCardArt, { PREMIUM_VIEW } from "@/components/PremiumCardArt";
+import { PRICE_A } from "@/lib/fees";
 import type { Member } from "@/lib/server/members";
 
 const WIDTH = 1536;
@@ -36,6 +38,9 @@ export default function MembershipCard({ member }: { member: Member }) {
   const svg = useRef<SVGSVGElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // members who paid ₹1,000 get the gold card
+  const premium = member.fee === PRICE_A && member.fee_status === "approved";
+  const view = premium ? PREMIUM_VIEW : { x: 0, y: 0, width: WIDTH, height: HEIGHT };
 
   const rows = [
     { label: "Name", value: member.name, icon: ICONS.person },
@@ -53,17 +58,17 @@ export default function MembershipCard({ member }: { member: Member }) {
     setError("");
     try {
       const copy = svg.current!.cloneNode(true) as SVGSVGElement;
-      copy.setAttribute("width", String(WIDTH));
-      copy.setAttribute("height", String(HEIGHT));
+      copy.setAttribute("width", String(view.width));
+      copy.setAttribute("height", String(view.height));
       // a saved picture cannot load other files, so the logo and photo go inside it
       for (const image of copy.querySelectorAll("image")) image.setAttribute("href", await toDataUrl(image.getAttribute("href")!));
       const picture = new Image();
       picture.src = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], { type: "image/svg+xml" }));
       await picture.decode();
       const canvas = document.createElement("canvas");
-      canvas.width = WIDTH;
-      canvas.height = HEIGHT;
-      canvas.getContext("2d")!.drawImage(picture, 0, 0, WIDTH, HEIGHT);
+      canvas.width = view.width;
+      canvas.height = view.height;
+      canvas.getContext("2d")!.drawImage(picture, 0, 0, view.width, view.height);
       URL.revokeObjectURL(picture.src);
       const link = document.createElement("a");
       link.href = canvas.toDataURL("image/png");
@@ -77,7 +82,8 @@ export default function MembershipCard({ member }: { member: Member }) {
 
   return (
     <div>
-      <svg ref={svg} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} fontFamily={FONT} role="img" aria-label={`Membership card of ${member.name}, ${member.membership_id}`} className="block h-auto w-full drop-shadow-lg">
+      <svg ref={svg} xmlns="http://www.w3.org/2000/svg" viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`} fontFamily={FONT} role="img" aria-label={`Membership card of ${member.name}, ${member.membership_id}`} className="block h-auto w-full drop-shadow-lg">
+        {premium ? <PremiumCardArt member={member} /> : <>
         <defs>
           <clipPath id="card-shape"><rect x="12" y="24" width="1512" height="978" rx="56" /></clipPath>
           <clipPath id="card-photo"><rect x="101" y="357" width="314" height="394" rx="30" /></clipPath>
@@ -152,6 +158,7 @@ export default function MembershipCard({ member }: { member: Member }) {
         <rect x="340" y="943" width="105" height="3" fill="#fff" />
         <text x="768" y="957" textAnchor="middle" fontSize="40" fontWeight="bold" fill="#fff" letterSpacing="1">www.avamfoundation.org</text>
         <rect x="1092" y="943" width="105" height="3" fill="#fff" />
+        </>}
       </svg>
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
