@@ -4,7 +4,7 @@ import CaseCard from "@/components/CaseCard";
 import PageBanner from "@/components/PageBanner";
 import { publicCases } from "@/lib/server/help";
 
-export const metadata: Metadata = { title: "Helping Hands — AVAM Foundation" };
+export const metadata: Metadata = { title: "Helping Hands — AVAM Foundation", description: "AVAM Helping Hands: request support, or help a family in need." };
 export const dynamic = "force-dynamic";
 
 export default async function HelpingHands() {

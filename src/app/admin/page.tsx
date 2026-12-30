@@ -5,7 +5,7 @@ import EditMember from "@/components/EditMember";
 import { card, formatDate } from "@/components/MemberDetails";
 import { idText } from "@/lib/fees";
 import { requireAdmin } from "@/lib/server/auth";
-import { searchMembers } from "@/lib/server/members";
+import { memberTotals, searchMembers } from "@/lib/server/members";
 
 export const metadata: Metadata = { title: "Admin — AVAM Foundation" };
 
@@ -13,11 +13,21 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   await requireAdmin();
   const q = String((await searchParams).q ?? "").slice(0, 100);
   const members = await searchMembers(q);
+  const totals = await memberTotals();
+  const stats = [["Total registered", totals.registered], ["Members with an ID", totals.joined], ["Not finished joining", totals.registered - totals.joined]] as const;
 
   return (
     <section className="mx-auto w-full max-w-5xl px-4 py-10">
       <h1 className="font-display text-3xl font-bold text-[#073c2c]">Admin Dashboard</h1>
       <p className="mt-1 text-sm text-slate-500">Search a member, then open them to check details and record a club purchase.</p>
+      <ul className="mt-4 grid grid-cols-3 gap-3">
+        {stats.map(([label, value]) => (
+          <li key={label} className={card}>
+            <span className="block text-3xl font-extrabold text-[#06331f]">{value.toLocaleString("en-IN")}</span>
+            <span className="text-xs font-semibold text-slate-500">{label}</span>
+          </li>
+        ))}
+      </ul>
       <Link href="/admin/media" className="mt-3 inline-block rounded-xl border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green">Manage photos &amp; videos</Link>
       <Link href="/admin/draw" className="ml-2 mt-3 inline-block rounded-xl border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green">Monthly Lucky Draw</Link>
       {[["/admin/ids", "Membership ID Management"], ["/admin/memberships", "Membership Payments"], ["/admin/donations", "Club Donations"], ["/admin/special-days", "Special Day Donations"], ["/admin/helping-hands", "Helping Hands"], ["/admin/merit", "Merit & Recognition"], ["/admin/activities", "Activity Reports"], ["/admin/payment-settings", "Payment Settings"]].map(([href, label]) => (

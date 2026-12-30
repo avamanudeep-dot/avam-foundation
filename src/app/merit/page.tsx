@@ -6,7 +6,7 @@ import PageBanner from "@/components/PageBanner";
 import SscCounter from "@/components/SscCounter";
 import { sscCount } from "@/lib/server/merit";
 
-export const metadata: Metadata = { title: "Merit & Recognition — AVAM Foundation" };
+export const metadata: Metadata = { title: "Merit & Recognition — AVAM Foundation", description: "AVAM Foundation Merit and Recognition awards for students." };
 export const dynamic = "force-dynamic";
 const primary = "rounded-xl bg-brand-green px-5 py-2.5 text-sm font-bold text-white";
 const secondary = "rounded-xl border border-brand-green bg-white px-5 py-2.5 text-sm font-bold text-brand-green";

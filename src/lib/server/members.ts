@@ -27,6 +27,14 @@ export async function insertMember(m: NewMember): Promise<number> {
   });
 }
 
+// everyone who signed up, and how many of them have finished joining
+export async function memberTotals() {
+  const sql = await db();
+  const [totals] = await sql<{ registered: number; joined: number }[]>`SELECT count(*)::int AS registered,
+    count(*) FILTER (WHERE fee_status IN ('free','approved'))::int AS joined FROM members`;
+  return totals;
+}
+
 export async function getMember(id: number): Promise<Member | undefined> {
   const sql = await db();
   const [member] = await sql<Member[]>`SELECT ${sql.unsafe(COLUMNS)} FROM members WHERE id = ${id}`;

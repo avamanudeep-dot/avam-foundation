@@ -4,7 +4,7 @@ import PageBanner from "@/components/PageBanner";
 import { InstagramIcon } from "@/components/icons/SocialIcons";
 import { INSTAGRAM_URL } from "@/lib/navigation";
 
-export const metadata: Metadata = { title: "Contact — AVAM Foundation" };
+export const metadata: Metadata = { title: "Contact — AVAM Foundation", description: "Contact AVAM Foundation." };
 
 // Replace these with the foundation's real details.
 const DETAILS = [

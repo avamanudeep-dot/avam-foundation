@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import PageBanner from "@/components/PageBanner";
 import SupportRow from "@/components/SupportRow";
 
-export const metadata: Metadata = { title: "Support — AVAM Foundation" };
+export const metadata: Metadata = { title: "Support — AVAM Foundation", description: "Support AVAM Foundation and help students, families and individuals in need." };
 
 export default function SupportPage() {
   return (

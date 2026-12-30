@@ -11,7 +11,7 @@ import { band, isActivated } from "@/lib/fees";
 import { getSession } from "@/lib/server/auth";
 import { getMember } from "@/lib/server/members";
 
-export const metadata: Metadata = { title: "Membership — AVAM Foundation" };
+export const metadata: Metadata = { title: "Membership — AVAM Foundation", description: "Join AVAM Foundation as a member. Choose your membership ID and get your AVAM membership card." };
 
 export default async function MembershipPage({ searchParams }: { searchParams: Promise<{ welcome?: string; pick?: string }> }) {
   const session = await getSession();

@@ -10,7 +10,7 @@ import { ABOUT } from "@/lib/about";
 import { INSTAGRAM_URL } from "@/lib/navigation";
 import { publicMedia } from "@/lib/server/media";
 
-export const metadata: Metadata = { title: "About Us — AVAM Foundation" };
+export const metadata: Metadata = { title: "About Us — AVAM Foundation", description: "Who we are: AVAM Foundation, a community-driven initiative supporting education, families and people in need." };
 export const dynamic = "force-dynamic";
 
 const teluguSans = Noto_Sans_Telugu({ subsets: ["telugu"], variable: "--font-te-sans" });
