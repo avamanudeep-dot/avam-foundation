@@ -167,6 +167,7 @@ export default function MembershipCard({ member }: { member: Member }) {
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button type="button" onClick={download} disabled={busy} className="rounded-xl bg-brand-green px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{busy ? "Please wait…" : "Download card"}</button>
+        <button type="button" onClick={() => window.location.reload()} className="rounded-xl border border-brand-green bg-white px-5 py-2.5 text-sm font-semibold text-brand-green">Refresh</button>
         {error && <p role="status" className="text-sm text-rose-600">{error}</p>}
       </div>
     </div>
