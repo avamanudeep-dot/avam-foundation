@@ -7,8 +7,8 @@ const DARK = "#0d3311";
 const SERIF = "Georgia, 'Times New Roman', serif";
 const METAL = "url(#metal)";
 const TIERS = {
-  gold: { stops: ["#b8860b", "#f7e29a", "#c99a2e", "#fbeaa8", "#a8780f"], paper: ["#fffaea", "#fdf6dd", "#f6e8bd"], light: "#f5dc8c", edge: "#fff3c4", seal: "#f3d67c", rim: "#a8780f", heading: "PREMIUM", type: "Founding Member" },
-  silver: { stops: ["#7d858d", "#f2f4f6", "#9aa2aa", "#ffffff", "#6f777f"], paper: ["#ffffff", "#f3f5f7", "#e3e7eb"], light: "#e6eaee", edge: "#ffffff", seal: "#dfe3e8", rim: "#6f777f", heading: "SILVER", type: "Supporting Member" },
+  gold: { stops: ["#b8860b", "#f7e29a", "#c99a2e", "#fbeaa8", "#a8780f"], paper: ["#fffaea", "#fdf6dd", "#f6e8bd"], light: "#f5dc8c", edge: "#fff3c4", seal: "#f3d67c", rim: "#a8780f", heading: "PREMIUM", title: "Dist Level Incharge" },
+  silver: { stops: ["#7d858d", "#f2f4f6", "#9aa2aa", "#ffffff", "#6f777f"], paper: ["#ffffff", "#f3f5f7", "#e3e7eb"], light: "#e6eaee", edge: "#ffffff", seal: "#dfe3e8", rim: "#6f777f", heading: "SILVER", title: "Premium Member" },
 };
 
 // Long values are squeezed to fit instead of running off the card.
@@ -25,14 +25,12 @@ const ICONS = [
 
 export default function PremiumCardArt({ member, tier }: { member: Member; tier: keyof typeof TIERS }) {
   const look = TIERS[tier];
-  // an amount is printed only if this member really paid it
-  const paid = member.fee_status === "approved" ? member.fee : 0;
   const joined = new Date(member.joined_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
   const name = [member.name, member.surname].filter(Boolean).join(" ");
   const rows = [
     { label: "Name", wide: 79, value: name, y: 399, size: 36 },
     { label: "Membership ID", wide: 205, value: member.membership_id, y: 473, size: 46, strong: true },
-    { label: member.designation ? "Designation" : "Membership Type", wide: member.designation ? 171 : 224, value: member.designation || look.type, y: 545, size: 40, strong: true },
+    { label: "Designation", wide: 171, value: member.designation || look.title, y: 545, size: 40, strong: true },
     { label: "Joined On", wide: 138, value: joined, y: 618, size: 37 },
   ];
 
@@ -104,10 +102,6 @@ export default function PremiumCardArt({ member, tier }: { member: Member; tier:
         </g>
       ))}
 
-      {paid > 0 && <>
-        <text x="143" y="829" fontFamily={SERIF} fontSize="104" fontWeight="bold" fill={METAL} textLength="332" lengthAdjust="spacingAndGlyphs">₹{paid.toLocaleString("en-IN")}</text>
-        <text x="144" y="868" fontSize="24" fontWeight="bold" fill="#fdf6dd" textLength="416">MEMBERSHIP CONTRIBUTION</text>
-      </>}
       <rect x="616" y="860" width="78" height="2" fill={look.light} />
       <text x="713" y="870" fontSize="26" fill="#fdf6dd" textLength="307">www.avamfoundation.org</text>
       <rect x="1038" y="860" width="78" height="2" fill={look.light} />
