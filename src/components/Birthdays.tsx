@@ -84,7 +84,7 @@ const People = ({ list, empty }: { list: Birthday[]; empty: string }) => (list.l
   ? <p className="mt-2 text-sm text-slate-500">{empty}</p>
   : <ul className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{list.map((p) => <Person key={p.id} p={p} />)}</ul>);
 
-export default function BirthdayPanel({ data }: { data: Data }) {
+export default function BirthdayPanel({ data, showMonth = false }: { data: Data; showMonth?: boolean }) {
   const counters = [["Today's Birthdays", data.today.length], ["Upcoming: Next 7 Days", data.upcoming.length], ["This Month's Birthdays", data.month.length]] as const;
   return (
     <div className={`${card} mt-4`}>
@@ -102,8 +102,8 @@ export default function BirthdayPanel({ data }: { data: Data }) {
       <People list={data.today} empty="No birthdays today." />
       <h3 className="mt-5 font-bold text-[#093c2c]">Upcoming: next 7 days</h3>
       <People list={data.upcoming} empty="No birthdays in the next 7 days." />
-      <details className="mt-5">
-        <summary className="cursor-pointer font-bold text-brand-green">Show all of this month&apos;s birthdays ({data.month.length})</summary>
+      <details className="mt-5" open={showMonth}>
+        <summary className="cursor-pointer font-bold text-brand-green">This month&apos;s birthdays ({data.month.length})</summary>
         <People list={data.month} empty="No birthdays this month." />
       </details>
     </div>

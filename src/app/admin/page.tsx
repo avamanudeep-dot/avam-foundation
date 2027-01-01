@@ -40,6 +40,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       {[["/admin/ids", "Membership ID Management"], ["/admin/memberships", "Membership Payments"], ["/admin/donations", "Club Donations"], ["/admin/special-days", "Special Day Donations"], ["/admin/helping-hands", "Helping Hands"], ["/admin/merit", "Merit & Recognition"], ["/admin/activities", "Activity Reports"], ["/admin/payment-settings", "Payment Settings"]].map(([href, label]) => (
         <Link key={href} href={href} className="ml-2 mt-3 inline-block rounded-xl border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green">{label}</Link>
       ))}
+      <Link href="/admin/birthdays" className="relative ml-2 mt-3 inline-block rounded-xl border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green">
+        🎂 Birthday Notifications
+        {birthdays.today.length > 0 && <span aria-label={`${birthdays.today.length} today`} className="absolute -right-2 -top-2 min-w-5 rounded-full bg-rose-600 px-1 text-center text-xs font-bold leading-5 text-white">{birthdays.today.length}</span>}
+      </Link>
       <BirthdayPanel data={birthdays} />
       <form className="mt-5 flex gap-2">
         <input name="q" defaultValue={q} aria-label="Search members" placeholder="Membership ID, name, mobile or email" className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm" />
