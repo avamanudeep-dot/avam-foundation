@@ -17,23 +17,28 @@ const fit = (value: string, size: number, width: number) =>
   value.length * size * 0.55 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" as const } : {};
 
 const ICONS = [
-  // person, id card, star, calendar
+  // person, id card, star, calendar, briefcase
   "M470 379a11.5 11.5 0 1 1 0 23 11.5 11.5 0 0 1 0-23ZM452 416c0-9 8-13 18-13s18 4 18 13Z",
   "M453 457h36a3 3 0 0 1 3 3v27a3 3 0 0 1-3 3h-36a3 3 0 0 1-3-3v-27a3 3 0 0 1 3-3Zm2 10v18h32v-18ZM459 471h9v9h-9Zm13 1h11v3h-11Zm0 6h11v3h-11Z",
   "M471 524l5.5 13.5 14.5 1-11 9.5 3.5 14-12.500-7.500-12.500 7.500 3.500-14-11-9.500 14.500-1Z",
   "M460 598h4v5h14v-5h4v5h6a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-34a2 2 0 0 1-2-2v-26a2 2 0 0 1 2-2h6Zm-4 14v18h30v-18Zm4 3h5v5h-5Zm8 0h5v5h-5Zm8 0h5v5h-5Zm-16 8h5v5h-5Zm8 0h5v5h-5Z",
+  "M463 526h16a3 3 0 0 1 3 3v5h9a2 2 0 0 1 2 2v23a2 2 0 0 1-2 2h-40a2 2 0 0 1-2-2v-23a2 2 0 0 1 2-2h9v-5a3 3 0 0 1 3-3Zm2 5v3h12v-3Z",
 ];
 
 export default function PremiumCardArt({ member, tier }: { member: Member; tier: keyof typeof TIERS }) {
   const look = TIERS[tier];
   const joined = new Date(member.joined_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
   const name = [member.name, member.surname].filter(Boolean).join(" ");
+  // every card shows the membership type; a designation set by the admin gets its own line under it
+  // icon and drawnAt: which icon to use, and the height it was drawn at
   const rows = [
-    { label: "Name", wide: 79, value: name, y: 399, size: 36 },
-    { label: "Membership ID", wide: 205, value: member.membership_id, y: 473, size: 46, strong: true },
-    { label: member.designation ? "Designation" : "Membership Type", wide: member.designation ? 171 : 224, value: member.designation || MEMBER_TITLES[tier], y: 545, size: 40, strong: true },
-    { label: "Joined On", wide: 138, value: joined, y: 618, size: 37 },
+    { label: "Name", wide: 79, value: name, size: 36, icon: ICONS[0], drawnAt: 399 },
+    { label: "Membership ID", wide: 205, value: member.membership_id, size: 46, strong: true, icon: ICONS[1], drawnAt: 473 },
+    { label: "Membership Type", wide: 224, value: MEMBER_TITLES[tier], size: 40, strong: true, icon: ICONS[2], drawnAt: 545 },
+    ...(member.designation ? [{ label: "Designation", wide: 171, value: member.designation, size: 40, strong: true, icon: ICONS[4], drawnAt: 545 }] : []),
+    { label: "Joined On", wide: 138, value: joined, size: 37, icon: ICONS[3], drawnAt: 618 },
   ];
+  const heights = rows.length === 5 ? [390, 451, 512, 573, 634] : [399, 473, 545, 618];
 
   return (
     <>
@@ -93,14 +98,14 @@ export default function PremiumCardArt({ member, tier }: { member: Member; tier:
         )}
       </g>
 
-      {rows.map((row, i) => (
+      {rows.map((row, i) => { const y = heights[i]; return (
         <g key={row.label}>
-          <path d={ICONS[i]} fill={DARK} fillRule="evenodd" />
-          <text x="516" y={row.y + 11} fontSize="31" fill="#111" textLength={row.wide} lengthAdjust="spacingAndGlyphs">{row.label}</text>
-          <text x="762" y={row.y + 13} textAnchor="middle" fontSize="33" fontWeight="bold" fill="#111">:</text>
-          <text x="798" y={row.y + 14} fontSize={row.size} fontWeight={row.strong ? "bold" : "normal"} fill={row.strong ? DARK : "#111"} {...fit(row.value, row.size, 580)}>{row.value}</text>
+          <path d={row.icon} transform={`translate(0 ${y - row.drawnAt})`} fill={DARK} fillRule="evenodd" />
+          <text x="516" y={y + 11} fontSize="31" fill="#111" textLength={row.wide} lengthAdjust="spacingAndGlyphs">{row.label}</text>
+          <text x="762" y={y + 13} textAnchor="middle" fontSize="33" fontWeight="bold" fill="#111">:</text>
+          <text x="798" y={y + 14} fontSize={row.size} fontWeight={row.strong ? "bold" : "normal"} fill={row.strong ? DARK : "#111"} {...fit(row.value, row.size, 580)}>{row.value}</text>
         </g>
-      ))}
+      ); })}
 
       <rect x="616" y="860" width="78" height="2" fill={look.light} />
       <text x="713" y="870" fontSize="26" fill="#fdf6dd" textLength="307">www.avamfoundation.org</text>
