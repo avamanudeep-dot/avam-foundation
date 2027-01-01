@@ -380,3 +380,12 @@ WHERE NOT EXISTS (SELECT 1 FROM counters WHERE name = 'blocks_seeded')
   AND NOT EXISTS (SELECT 1 FROM members WHERE membership_id ~ ('^AVAM-?0*' || n || '$'))
 ON CONFLICT (number) DO NOTHING;
 INSERT INTO counters (name, value) VALUES ('blocks_seeded', 1) ON CONFLICT (name) DO NOTHING;
+
+-- birthday notifications the admin has marked as read: one per member per year
+CREATE TABLE IF NOT EXISTS birthday_reads (
+  member_id integer NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  year integer NOT NULL,
+  read_at text NOT NULL,
+  PRIMARY KEY (member_id, year)
+);
+ALTER TABLE birthday_reads ENABLE ROW LEVEL SECURITY;

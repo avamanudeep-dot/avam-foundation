@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import BirthdayPanel, { BirthdayBell } from "@/components/Birthdays";
 import DeleteMember from "@/components/DeleteMember";
 import EditMember from "@/components/EditMember";
 import { card, formatDate } from "@/components/MemberDetails";
 import { idText } from "@/lib/fees";
 import { memberTitle } from "@/lib/member-options";
 import { requireAdmin } from "@/lib/server/auth";
+import { getBirthdays } from "@/lib/server/birthdays";
 import { memberTotals, searchMembers } from "@/lib/server/members";
 
 export const metadata: Metadata = { title: "Admin — AVAM Foundation" };
@@ -15,11 +17,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const q = String((await searchParams).q ?? "").slice(0, 100);
   const members = await searchMembers(q);
   const totals = await memberTotals();
+  const birthdays = await getBirthdays();
   const stats = [["Total registered", totals.registered], ["Members with an ID", totals.joined], ["Not finished joining", totals.registered - totals.joined]] as const;
 
   return (
     <section className="mx-auto w-full max-w-5xl px-4 py-10">
-      <h1 className="font-display text-3xl font-bold text-[#073c2c]">Admin Dashboard</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="font-display text-3xl font-bold text-[#073c2c]">Admin Dashboard</h1>
+        <BirthdayBell data={birthdays} />
+      </div>
       <p className="mt-1 text-sm text-slate-500">Search a member, then open them to check details and record a club purchase.</p>
       <ul className="mt-4 grid grid-cols-3 gap-3">
         {stats.map(([label, value]) => (
@@ -34,6 +40,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       {[["/admin/ids", "Membership ID Management"], ["/admin/memberships", "Membership Payments"], ["/admin/donations", "Club Donations"], ["/admin/special-days", "Special Day Donations"], ["/admin/helping-hands", "Helping Hands"], ["/admin/merit", "Merit & Recognition"], ["/admin/activities", "Activity Reports"], ["/admin/payment-settings", "Payment Settings"]].map(([href, label]) => (
         <Link key={href} href={href} className="ml-2 mt-3 inline-block rounded-xl border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green">{label}</Link>
       ))}
+      <BirthdayPanel data={birthdays} />
       <form className="mt-5 flex gap-2">
         <input name="q" defaultValue={q} aria-label="Search members" placeholder="Membership ID, name, mobile or email" className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm" />
         <button className="rounded-xl bg-brand-green px-6 text-sm font-semibold text-white">Search</button>
