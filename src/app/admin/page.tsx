@@ -4,6 +4,7 @@ import DeleteMember from "@/components/DeleteMember";
 import EditMember from "@/components/EditMember";
 import { card, formatDate } from "@/components/MemberDetails";
 import { idText } from "@/lib/fees";
+import { memberTitle } from "@/lib/member-options";
 import { requireAdmin } from "@/lib/server/auth";
 import { memberTotals, searchMembers } from "@/lib/server/members";
 
@@ -39,15 +40,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       </form>
       <div className={`${card} mt-4 overflow-x-auto`}>
         {members.length === 0 ? <p className="text-sm text-slate-500">{q ? "No member matches that search." : "No members have registered yet."}</p> : (
-          <table className="w-full min-w-[640px] text-left text-sm">
+          <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="text-xs text-slate-400">
-              <tr>{["Membership ID", "Name", "Mobile", "Email", "Status", "Joined", ""].map((h) => <th key={h} className="pb-2 pr-3 font-medium">{h}</th>)}</tr>
+              <tr>{["Membership ID", "Name", "Title", "Mobile", "Email", "Status", "Joined", ""].map((h) => <th key={h} className="pb-2 pr-3 font-medium">{h}</th>)}</tr>
             </thead>
             <tbody>
               {members.map((m) => (
                 <tr key={m.id} className="border-t border-emerald-50">
                   <td className="py-3 pr-3"><Link href={`/admin/members/${m.membership_id}`} className="font-bold text-brand-green underline">{idText(m.membership_id)}</Link></td>
-                  <td className="pr-3">{m.name}</td><td className="pr-3">{m.mobile}</td><td className="pr-3">{m.email}</td><td className="pr-3">{m.status}</td><td className="pr-3">{formatDate(m.joined_at)}</td>
+                  <td className="pr-3">{m.name}</td><td className="pr-3">{memberTitle(m) || "—"}</td><td className="pr-3">{m.mobile}</td><td className="pr-3">{m.email}</td><td className="pr-3">{m.status}</td><td className="pr-3">{formatDate(m.joined_at)}</td>
                   <td><div className="flex items-center gap-3"><EditMember member={m} /><DeleteMember id={m.id} name={m.name} /></div></td>
                 </tr>
               ))}

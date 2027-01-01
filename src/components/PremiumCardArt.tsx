@@ -1,3 +1,4 @@
+import { MEMBER_TITLES } from "@/lib/member-options";
 import type { Member } from "@/lib/server/members";
 
 // The gold and silver cards. They are drawn on the same 1536 x 1024 grid as the approved gold design.
@@ -7,8 +8,8 @@ const DARK = "#0d3311";
 const SERIF = "Georgia, 'Times New Roman', serif";
 const METAL = "url(#metal)";
 const TIERS = {
-  gold: { stops: ["#b8860b", "#f7e29a", "#c99a2e", "#fbeaa8", "#a8780f"], paper: ["#fffaea", "#fdf6dd", "#f6e8bd"], light: "#f5dc8c", edge: "#fff3c4", seal: "#f3d67c", rim: "#a8780f", heading: "PREMIUM", title: "Dist Level Incharge" },
-  silver: { stops: ["#7d858d", "#f2f4f6", "#9aa2aa", "#ffffff", "#6f777f"], paper: ["#ffffff", "#f3f5f7", "#e3e7eb"], light: "#e6eaee", edge: "#ffffff", seal: "#dfe3e8", rim: "#6f777f", heading: "SILVER", title: "Premium Member" },
+  gold: { stops: ["#b8860b", "#f7e29a", "#c99a2e", "#fbeaa8", "#a8780f"], paper: ["#fffaea", "#fdf6dd", "#f6e8bd"], light: "#f5dc8c", edge: "#fff3c4", seal: "#f3d67c", rim: "#a8780f", heading: ["PREMIUM", "MEMBER"] },
+  silver: { stops: ["#7d858d", "#f2f4f6", "#9aa2aa", "#ffffff", "#6f777f"], paper: ["#ffffff", "#f3f5f7", "#e3e7eb"], light: "#e6eaee", edge: "#ffffff", seal: "#dfe3e8", rim: "#6f777f", heading: ["SUPPORTING", "MEMBER"] },
 };
 
 // Long values are squeezed to fit instead of running off the card.
@@ -30,7 +31,7 @@ export default function PremiumCardArt({ member, tier }: { member: Member; tier:
   const rows = [
     { label: "Name", wide: 79, value: name, y: 399, size: 36 },
     { label: "Membership ID", wide: 205, value: member.membership_id, y: 473, size: 46, strong: true },
-    { label: "Designation", wide: 171, value: member.designation || look.title, y: 545, size: 40, strong: true },
+    { label: member.designation ? "Designation" : "Membership Type", wide: member.designation ? 171 : 224, value: member.designation || MEMBER_TITLES[tier], y: 545, size: 40, strong: true },
     { label: "Joined On", wide: 138, value: joined, y: 618, size: 37 },
   ];
 
@@ -77,8 +78,7 @@ export default function PremiumCardArt({ member, tier }: { member: Member; tier:
         <circle cx="1287" cy="153" r="4" /><circle cx="1322" cy="143" r="4" /><circle cx="1357" cy="153" r="4" />
       </g>
       <g textAnchor="middle" fontSize="24" fontWeight="bold" fill={look.light}>
-        <text x="1322" y="224" textLength="132">{look.heading}</text>
-        <text x="1322" y="250" textLength="172">MEMBERSHIP</text>
+        {look.heading.map((word, i) => <text key={word} x="1322" y={224 + i * 26} {...fit(word, 24, 172)}>{word}</text>)}
       </g>
 
       <rect x="138" y="338" width="268" height="297" rx="22" fill="#d9d9d9" stroke={METAL} strokeWidth="6" />

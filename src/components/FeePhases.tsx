@@ -1,12 +1,13 @@
 import { feeText, FIRST_FREE, LAST_A, LAST_B, makeId, PRICE_A, PRICE_B } from "@/lib/fees";
+import { MEMBER_TITLES } from "@/lib/member-options";
 import type { Offer } from "@/lib/server/joining";
 
 // All numbers come from the database.
 export default function FeePhases({ offer, joined }: { offer: Offer; joined: number }) {
   const cards = [
-    { name: "Phase 1", price: PRICE_A, range: `${makeId(1)} – ${makeId(LAST_A)}`, left: offer.leftA, now: offer.leftA > 0 },
-    { name: "Phase 2", price: PRICE_B, range: `${makeId(LAST_A + 1)} – ${makeId(LAST_B)}`, left: offer.leftB, now: offer.leftB > 0 },
-    { name: "Free Membership", price: 0, range: `${makeId(FIRST_FREE)} onwards`, left: null, now: false },
+    { name: MEMBER_TITLES.gold, price: PRICE_A, range: `${makeId(1)} – ${makeId(LAST_A)}`, left: offer.leftA, now: offer.leftA > 0 },
+    { name: MEMBER_TITLES.silver, price: PRICE_B, range: `${makeId(LAST_A + 1)} – ${makeId(LAST_B)}`, left: offer.leftB, now: offer.leftB > 0 },
+    { name: MEMBER_TITLES.green, price: 0, range: `${makeId(FIRST_FREE)} onwards`, left: null, now: false },
   ];
   return (
     <section aria-label="Membership options" className="mx-auto w-full max-w-5xl px-4 pt-8">

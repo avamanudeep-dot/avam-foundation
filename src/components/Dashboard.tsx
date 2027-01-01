@@ -7,6 +7,7 @@ import { formatDate } from "@/components/MemberDetails";
 import MembershipCard from "@/components/MembershipCard";
 import type { ClubSlug } from "@/lib/clubs";
 import { rupees, STATUSES } from "@/lib/help";
+import { memberTitle } from "@/lib/member-options";
 import { KINDS, statusName, type Kind } from "@/lib/merit";
 import { currentMonth, LAST_PAY_DAY, monthName, nextMonth } from "@/lib/month";
 import { db } from "@/lib/server/db";
@@ -57,7 +58,7 @@ export default async function Dashboard({ member, welcome }: { member: Member; w
   ].sort((a, b) => b.at.localeCompare(a.at));
   const total = history.filter((d) => d.status === "approved").reduce((n, d) => n + d.amount, 0);
   const info = [
-    ["Membership ID", member.membership_id], ["Member since", formatDate(member.joined_at)], ["Mobile", member.mobile], ["Email", member.email],
+    ["Membership ID", member.membership_id], ["Membership title", memberTitle(member)], ["Member since", formatDate(member.joined_at)], ["Mobile", member.mobile], ["Email", member.email],
     ["Blood group", member.blood_group], ["Address", [member.house_no, member.village, member.mandal, member.district, member.pincode].filter(Boolean).join(", ")],
   ];
 

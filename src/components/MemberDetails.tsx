@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { User } from "lucide-react";
 import { idText } from "@/lib/fees";
+import { memberTitle } from "@/lib/member-options";
 import type { Member, Purchase } from "@/lib/server/members";
 
 export const formatDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
@@ -9,7 +10,7 @@ export const card = "rounded-2xl border border-emerald-100 bg-white p-6 shadow-[
 export function MemberSummary({ member, purchases }: { member: Member; purchases: Purchase[] }) {
   const active = purchases.filter((p) => !p.cancelled_at);
   const details = [
-    ["Full Name", [member.name, member.surname].filter(Boolean).join(" ")], ["Date of Birth", member.dob ? formatDate(member.dob) : "—"], ["Mobile Number", member.mobile], ["Email ID", member.email],
+    ["Full Name", [member.name, member.surname].filter(Boolean).join(" ")], ["Membership Title", memberTitle(member) || "—"], ["Date of Birth", member.dob ? formatDate(member.dob) : "—"], ["Mobile Number", member.mobile], ["Email ID", member.email],
     ["Blood Group", member.blood_group], ["Marital Status", member.marital_status], ["Membership Joining Date", formatDate(member.joined_at)],
     ["Gothram", member.gothram], ["Village", member.village], ["Mandal", member.mandal], ["District", member.district], ["Pincode", member.pincode || "—"],
     ["House No.", member.house_no], ["Nearby Landmark", member.landmark || "—"], ["Referral ID", member.referred_by || "—"],

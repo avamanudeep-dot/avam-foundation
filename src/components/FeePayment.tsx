@@ -7,6 +7,7 @@ import FeeProofForm from "@/components/FeeProofForm";
 import { CopyButton, StatusCheck } from "@/components/DonateBits";
 import { card } from "@/components/MemberDetails";
 import { feeText, makeId } from "@/lib/fees";
+import { cardForFee, MEMBER_TITLES } from "@/lib/member-options";
 import type { Member } from "@/lib/server/members";
 import { getSettings, paymentsReady } from "@/lib/server/settings";
 
@@ -48,7 +49,7 @@ export default async function FeePayment({ member }: { member: Member }) {
         <div className={card}>
           {fixing && <p className="mb-3 rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900">Please correct your payment details: {member.fee_reason}. Do not pay again if you already paid.</p>}
           {member.fee_status === "rejected" && <p className="mb-3 rounded-xl bg-rose-100 px-4 py-3 text-sm text-rose-900">Your last payment was not accepted: {member.fee_reason}</p>}
-          <p className="text-sm font-semibold text-slate-500">Membership fee</p>
+          <p className="text-sm font-semibold text-slate-500">{MEMBER_TITLES[cardForFee(member.fee)]} fee</p>
           <p className="text-4xl font-extrabold text-brand-green">{feeText(member.fee)}</p>
           <img src={`data:${settings.qr_type};base64,${settings.qr}`} alt="AVAM Foundation official payment QR code" className="mx-auto mt-3 w-64 max-w-full rounded-xl border border-slate-200" />
           <p className="mt-2 font-bold">{settings.account_name}</p>

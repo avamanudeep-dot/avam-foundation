@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import PremiumCardArt, { PREMIUM_VIEW } from "@/components/PremiumCardArt";
-import { PRICE_A, PRICE_B } from "@/lib/fees";
+import { cardType, MEMBER_TITLES } from "@/lib/member-options";
 import type { Member } from "@/lib/server/members";
 
 const WIDTH = 1536;
@@ -38,9 +38,7 @@ export default function MembershipCard({ member }: { member: Member }) {
   const svg = useRef<SVGSVGElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  // ₹1,000 gets gold, ₹365 silver, everyone else green, unless the admin picked a card
-  const paid = member.fee_status === "approved" ? member.fee : 0;
-  const type = member.card_type || (paid === PRICE_A ? "gold" : paid === PRICE_B ? "silver" : "green");
+  const type = cardType(member);
   const premium = type !== "green";
   const view = premium ? PREMIUM_VIEW : { x: 0, y: 0, width: WIDTH, height: HEIGHT };
 
@@ -131,6 +129,9 @@ export default function MembershipCard({ member }: { member: Member }) {
             </g>
           )}
         </g>
+
+        <rect x="89" y="778" width="338" height="60" rx="30" fill={DARK} stroke="#fff" strokeWidth="5" />
+        <text x="258" y="819" textAnchor="middle" fontSize="30" fontWeight="bold" fill="#fff" {...fit(MEMBER_TITLES.green, 30, 300)}>{MEMBER_TITLES.green}</text>
 
         {rows.map((row, i) => {
           const y = 349 + i * gap;

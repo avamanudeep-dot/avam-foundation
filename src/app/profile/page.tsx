@@ -6,6 +6,7 @@ import { User } from "lucide-react";
 import { card } from "@/components/MemberDetails";
 import PhotoForm from "@/components/PhotoForm";
 import ProfileForm from "@/components/ProfileForm";
+import { memberTitle } from "@/lib/member-options";
 import { getSession } from "@/lib/server/auth";
 import { getMember } from "@/lib/server/members";
 
@@ -24,6 +25,7 @@ export default async function ProfilePage() {
       <div className={`${card} flex flex-wrap items-center gap-4`}>
         {member.has_photo ? <Image src={`/api/photo/${member.id}`} alt={member.name} width={88} height={88} unoptimized className="h-22 w-22 rounded-2xl object-cover" /> : <span className="flex h-22 w-22 items-center justify-center rounded-2xl bg-brand-green-pale text-brand-green"><User size={36} /></span>}
         <PhotoForm />
+        {memberTitle(member) && <p className="w-full text-sm font-semibold text-brand-green">{memberTitle(member)}</p>}
       </div>
       <div className={card}><ProfileForm member={member} /></div>
     </section>
